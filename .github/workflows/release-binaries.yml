@@ -36,8 +36,6 @@ jobs:
 
     env:
       ABC_CONTENT_PACKAGE_DIR: ${{ github.workspace }}/.content-cache
-      ABC_CONTENT_PACKAGE_URL: ${{ secrets.ABC_CONTENT_PACKAGE_URL }}
-      ABC_CONTENT_PACKAGE_SHA256: ${{ secrets.ABC_CONTENT_PACKAGE_SHA256 }}
 
     steps:
       - uses: actions/checkout@v4
@@ -70,36 +68,6 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
 
-      - name: Download and verify private knowledge package
-        shell: python
-        run: |
-          import hashlib
-          import os
-          import urllib.request
-          import zipfile
-
-          url = os.environ.get("ABC_CONTENT_PACKAGE_URL", "")
-          expected = os.environ.get("ABC_CONTENT_PACKAGE_SHA256", "")
-          if not url or not expected:
-              raise SystemExit("ABC_CONTENT_PACKAGE_URL and ABC_CONTENT_PACKAGE_SHA256 must be configured")
-
-          archive = os.path.join(os.environ["RUNNER_TEMP"], "abc-content-package.zip")
-          urllib.request.urlretrieve(url, archive)
-
-          with open(archive, "rb") as handle:
-              actual = hashlib.sha256(handle.read()).hexdigest().lower()
-
-          if actual != expected.lower():
-              raise SystemExit(f"Knowledge package checksum mismatch: expected {expected.lower()}, got {actual}")
-
-          os.makedirs(os.environ["ABC_CONTENT_PACKAGE_DIR"], exist_ok=True)
-          with zipfile.ZipFile(archive) as package:
-              package.extractall(os.environ["ABC_CONTENT_PACKAGE_DIR"])
-
-          manifest = os.path.join(os.environ["ABC_CONTENT_PACKAGE_DIR"], "0.2.0", "manifest.json")
-          if not os.path.exists(manifest):
-              raise SystemExit(f"Expected manifest not found: {manifest}")
-
       - run: npm ci
 
       - name: Install content-pipeline dependencies
@@ -107,6 +75,9 @@ jobs:
 
       - name: Verify Python environment
         run: python -m pip check
+
+      - name: Build private knowledge package
+        run: python -m tools.content_pipeline.src.abc_content_pipeline build --skip-libreoffice
 
       - run: npm run content:validate -- --package "$ABC_CONTENT_PACKAGE_DIR/0.2.0"
 
