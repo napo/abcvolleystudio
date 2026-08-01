@@ -28,6 +28,11 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "icon": [
+      "icons/icon.png",
+      "icons/icon.ico",
+      "icons/icon.icns"
+    ],
     "category": "Education",
     "shortDescription": "Knowledge base per le schede di allenamento di pallavolo"
   }
