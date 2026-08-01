@@ -15,19 +15,24 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Clock3, GripVertical, Plus, Trash2 } from "lucide-react";
+import { Clock3, Eye, FileDown, GripVertical, Plus, Trash2 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { v4 as uuidv4 } from "uuid";
 import { useServices } from "../../app/services";
-import type { TrainingSession, TrainingSessionItem } from "../../domain/model";
+import type { TrainingCardSummary, TrainingSession, TrainingSessionItem } from "../../domain/model";
+import { contentAssetUrl } from "../../infrastructure/content-package/loadContentPackage";
+import { AssetImage } from "../shared/AssetImage";
 import { useTranslation } from "react-i18next";
 
 export function SessionComposerPage() {
-  const { t } = useTranslation();
-  const { user, unified } = useServices();
+  const { t, i18n } = useTranslation();
+  const language = i18n.resolvedLanguage === "en" ? "en" : "it";
+  const { bundled, user, unified } = useServices();
   const queryClient = useQueryClient();
   const [session, setSession] = useState<TrainingSession | null>(null);
+  const [exporting, setExporting] = useState(false);
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -70,12 +75,13 @@ export function SessionComposerPage() {
   async function addCard(cardId: string) {
     if (!cardId) return;
     const next = ensureSession();
+    const resolved = await unified.getCard(cardId);
     next.items.push({
       itemId: uuidv4(),
       cardId,
       revisionId: null,
       position: next.items.length,
-      durationMinutes: null,
+      durationMinutes: resolved?.card.timing?.durationMinutes ?? null,
       note: null,
     });
     await persist(next);
@@ -102,6 +108,33 @@ export function SessionComposerPage() {
     await persist(next);
   }
 
+  async function handlePdf() {
+    if (!session?.items.length) return;
+    setExporting(true);
+    try {
+      const entries = await Promise.all(session.items.map(async (item) => {
+        const resolved = await unified.getCard(item.cardId);
+        if (!resolved) return null;
+        const assets = await Promise.all(resolved.card.mediaAssetIds.map((assetId) => bundled.getAsset(assetId)));
+        const diagram = assets.find((asset) => asset?.kind === "diagram");
+        const diagramUrl = resolved.card.authoredDiagram
+          ? await (await import("../../infrastructure/export/authoredDiagramImage")).authoredDiagramToPng(resolved.card.authoredDiagram)
+          : diagram?.full ? contentAssetUrl(diagram.full.path) : null;
+        return {
+          card: resolved.card,
+          diagramUrl,
+          durationMinutes: item.durationMinutes,
+          note: item.note,
+        };
+      }));
+      const completeEntries = entries.filter((entry) => entry !== null);
+      const { exportSessionPdf } = await import("../../infrastructure/export/sessionPdf");
+      await exportSessionPdf(session, completeEntries, __ABC_CONTENT_VERSION__, language);
+    } finally {
+      setExporting(false);
+    }
+  }
+
   const totalMinutes =
     session?.items.reduce((total, item) => total + (item.durationMinutes ?? 0), 0) ?? 0;
 
@@ -125,7 +158,8 @@ export function SessionComposerPage() {
           </div>
           <div className="card-picker">
             {cards.map((card) => (
-              <button key={card.cardId} type="button" onClick={() => addCard(card.cardId)}>
+              <button key={card.cardId} type="button" onClick={() => addCard(card.cardId)} aria-label={t("session.addCard", { title: card.title ?? t("common.untitled") })}>
+                <AssetImage assetId={card.thumbnailAssetId} alt="" />
                 <span>{card.title ?? t("common.untitled")}</span><Plus size={17} />
               </button>
             ))}
@@ -146,7 +180,12 @@ export function SessionComposerPage() {
                 aria-label={t("session.titleLabel")}
               />
             </div>
-            <span className="meta-inline"><Clock3 size={16} /> {t("session.memory")}</span>
+            <div className="session-actions">
+              <span className="meta-inline"><Clock3 size={16} /> {t("session.memory")}</span>
+              <button type="button" className="button button--primary" onClick={handlePdf} disabled={!session?.items.length || exporting}>
+                <FileDown size={17} /> {exporting ? t("session.exporting") : t("session.exportPdf")}
+              </button>
+            </div>
           </div>
           {!session?.items.length ? (
             <div className="empty-state empty-state--compact">
@@ -165,7 +204,7 @@ export function SessionComposerPage() {
                       key={item.itemId}
                       item={item}
                       index={index}
-                      cardTitle={cards.find((card) => card.cardId === item.cardId)?.title ?? t("common.untitled")}
+                      card={cards.find((card) => card.cardId === item.cardId) ?? null}
                       onRemove={() => remove(item.itemId)}
                       onDuration={(duration) => {
                         const next = structuredClone(session);
@@ -188,13 +227,13 @@ export function SessionComposerPage() {
 function SortableSessionItem({
   item,
   index,
-  cardTitle,
+  card,
   onRemove,
   onDuration,
 }: {
   item: TrainingSessionItem;
   index: number;
-  cardTitle: string;
+  card: TrainingCardSummary | null;
   onRemove: () => void;
   onDuration: (value: number | null) => void;
 }) {
@@ -212,7 +251,11 @@ function SortableSessionItem({
         <GripVertical size={18} />
       </button>
       <span className="session-item__number">{String(index + 1).padStart(2, "0")}</span>
-      <div className="session-item__body"><strong>{cardTitle}</strong><small>{t("release.short")}</small></div>
+      <AssetImage className="session-item__thumbnail" assetId={card?.thumbnailAssetId ?? null} alt={card?.title ?? t("common.untitled")} />
+      <div className="session-item__body">
+        <strong>{card?.title ?? t("common.untitled")}</strong>
+        <Link to={`/cards/${item.cardId}`}><Eye size={14} /> {t("session.viewCard")}</Link>
+      </div>
       <label className="duration-input">
         <span>{t("common.minutes")}</span>
         <input
@@ -220,6 +263,7 @@ function SortableSessionItem({
           min="0"
           value={item.durationMinutes ?? ""}
           onChange={(event) => onDuration(event.target.value ? Number(event.target.value) : null)}
+          aria-label={t("session.durationFor", { title: card?.title ?? t("common.untitled") })}
         />
       </label>
       <button type="button" className="icon-button" onClick={onRemove} aria-label={t("session.remove")}>

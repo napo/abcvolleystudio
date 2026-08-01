@@ -27,3 +27,38 @@ test("review page compares structured data with a source preview", async ({ page
   await expect(page.getByText("Fonte visiva")).toBeVisible();
   await expect(page.getByText("Campi normalizzati")).toBeVisible();
 });
+
+test("a training session assigns timing and exposes a page-per-card PDF", async ({ page }) => {
+  await page.goto("/sessions");
+  await page.getByRole("button", { name: /^Aggiungi / }).first().click();
+  const duration = page.getByRole("spinbutton", { name: /Durata in minuti/i });
+  await duration.fill("18");
+  await expect(page.getByText("18", { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Vedi scheda" })).toBeVisible();
+  const pdfButton = page.getByRole("button", { name: "PDF allenamento" });
+  await expect(pdfButton).toBeEnabled();
+  const [download] = await Promise.all([page.waitForEvent("download"), pdfButton.click()]);
+  expect(download.suggestedFilename()).toMatch(/\.pdf$/);
+});
+
+test("the authoring tool creates, saves and exports an editable visual card", async ({ page }) => {
+  await page.goto("/authoring");
+  await expect(page.getByRole("heading", { name: "Crea una nuova scheda" })).toBeVisible();
+  await page.getByLabel("Titolo").fill("Nuova proposta visuale");
+  await page.getByLabel("Durata (min)").fill("20");
+  await page.getByRole("button", { name: "Giocatore" }).click();
+  await page.getByLabel("Testo o sigla").fill("P1");
+  await expect(page.locator(".authoring-canvas [data-widget-id]")).toHaveCount(2);
+  await page.getByRole("button", { name: "Salva scheda" }).click();
+  await expect(page.getByRole("heading", { name: "Nuova proposta visuale" })).toBeVisible();
+  await expect(page.locator(".authored-diagram")).toBeVisible();
+  await expect(page.getByText("Creata in ABC Volley Studio")).toBeVisible();
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Esporta" }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe("nuova-proposta-visuale.pdf");
+  await page.getByRole("link", { name: "Modifica" }).click();
+  await expect(page.getByRole("heading", { name: "Modifica la scheda" })).toBeVisible();
+  await expect(page.getByLabel("Titolo")).toHaveValue("Nuova proposta visuale");
+});

@@ -5,6 +5,7 @@ import { AssetImage } from "../shared/AssetImage";
 import { ReviewBadge } from "../shared/ReviewBadge";
 import { TagChip } from "../shared/TagChip";
 import { useTranslation } from "react-i18next";
+import { AuthoredDiagramView } from "../authoring/AuthoredDiagramView";
 
 export function TrainingCardTile({
   card,
@@ -21,7 +22,11 @@ export function TrainingCardTile({
   return (
     <article className={`card-tile card-tile--${view}`}>
       <Link className="card-tile__media" to={`/cards/${card.cardId}`}>
-        <AssetImage assetId={card.thumbnailAssetId} alt={t("detail.diagramAlt", { title: card.title ?? t("common.untitled") })} />
+        {card.authoredDiagram ? (
+          <AuthoredDiagramView diagram={card.authoredDiagram} title={t("detail.diagramAlt", { title: card.title ?? t("common.untitled") })} />
+        ) : (
+          <AssetImage assetId={card.thumbnailAssetId} alt={t("detail.diagramAlt", { title: card.title ?? t("common.untitled") })} />
+        )}
         <ReviewBadge status={card.reviewStatus} />
       </Link>
       <div className="card-tile__body">

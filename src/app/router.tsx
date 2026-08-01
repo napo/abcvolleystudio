@@ -6,6 +6,7 @@ import { ImportReviewPage } from "../features/import-review/ImportReviewPage";
 import { MethodologyPage } from "../features/methodology/MethodologyPage";
 import { SessionComposerPage } from "../features/session-composer/SessionComposerPage";
 import { SettingsBackupPage } from "../features/settings-backup/SettingsBackupPage";
+import { AuthoringPage } from "../features/authoring/AuthoringPage";
 
 export const router = createBrowserRouter([
   {
@@ -15,6 +16,8 @@ export const router = createBrowserRouter([
       { index: true, element: <CatalogPage /> },
       { path: "cards/:cardId", element: <CardDetailPage /> },
       { path: "sessions", element: <SessionComposerPage /> },
+      { path: "authoring", element: <AuthoringPage /> },
+      { path: "authoring/:cardId", element: <AuthoringPage /> },
       { path: "methodology", element: <MethodologyPage /> },
       { path: "review", element: <ImportReviewPage /> },
       { path: "review/:cardId", element: <ImportReviewPage /> },

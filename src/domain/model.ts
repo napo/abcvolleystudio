@@ -24,7 +24,65 @@ export interface PdfSourceLocator {
   section: string;
 }
 
-export type SourceLocator = WorkbookSourceLocator | PdfSourceLocator;
+export interface UserSourceLocator {
+  kind: "user";
+  sourceDocumentId: EntityId;
+  createdAt: string;
+}
+
+export type SourceLocator = WorkbookSourceLocator | PdfSourceLocator | UserSourceLocator;
+
+export type AuthoringWidgetKind =
+  | "fullCourt"
+  | "halfCourt"
+  | "doubleCourt"
+  | "net"
+  | "player"
+  | "coach"
+  | "ball"
+  | "cone"
+  | "ballCart"
+  | "targetZone"
+  | "line"
+  | "arrow"
+  | "dashedArrow"
+  | "curvedArrow"
+  | "text"
+  | "callout"
+  | "rotationTable"
+  | "rectangle"
+  | "ellipse"
+  | "bracket"
+  | "freehand"
+  | "image";
+
+export interface DiagramPoint {
+  x: number;
+  y: number;
+}
+
+export interface AuthoringWidget {
+  widgetId: EntityId;
+  kind: AuthoringWidgetKind;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  rotation: number;
+  label: string;
+  color: string;
+  fillColor: string;
+  points: DiagramPoint[] | null;
+  imageDataUrl: string | null;
+}
+
+export interface AuthoredDiagram {
+  schemaVersion: "1.0.0";
+  width: number;
+  height: number;
+  backgroundColor: string;
+  widgets: AuthoringWidget[];
+}
 
 export interface SourceDocument {
   sourceDocumentId: EntityId;
@@ -153,11 +211,12 @@ export interface TrainingCard {
   mediaAssetIds: EntityId[];
   attributions: Attribution[];
   sourceDocumentId: EntityId;
-  sourceLocator: WorkbookSourceLocator;
+  sourceLocator: WorkbookSourceLocator | UserSourceLocator;
   originalImportedValues: OriginalImportedValue[];
   fieldReview: FieldReviewMap;
   reviewStatus: ReviewStatus;
   currentRevisionId: EntityId | null;
+  authoredDiagram?: AuthoredDiagram | null;
 }
 
 export interface TrainingCardSummary {
@@ -169,6 +228,7 @@ export interface TrainingCardSummary {
   tagAssignments: TagAssignment[];
   thumbnailAssetId: EntityId | null;
   reviewStatus: ReviewStatus;
+  authoredDiagram?: AuthoredDiagram | null;
 }
 
 export interface Revision {

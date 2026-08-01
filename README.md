@@ -42,7 +42,8 @@ Full catalog vertical slice:
 - Tauri 2 desktop/mobile shell
 - 261 cards from nine official and legacy catalog sheets and 24 manually curated methodology concepts
 - in-memory bundled/user repositories and unified catalog
-- review, training-session composition, backup and single-card PDF export
+- review, training-session composition, backup, single-card PDF export and one-page-per-card session PDF export
+- visual authoring with editable volleyball courts, players, equipment, paths, annotations, freehand drawing and imported images
 - private-source Python pipeline with deterministic IDs and package validation
 
 The complete content artifact is generated in `.content-cache/` and is not

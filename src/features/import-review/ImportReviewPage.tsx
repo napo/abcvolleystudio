@@ -17,6 +17,7 @@ import { AssetImage } from "../shared/AssetImage";
 import { ReviewBadge } from "../shared/ReviewBadge";
 import { TagChip } from "../shared/TagChip";
 import { useTranslation } from "react-i18next";
+import { AuthoredDiagramView } from "../authoring/AuthoredDiagramView";
 
 interface ReviewForm {
   title: string;
@@ -190,14 +191,18 @@ export function ImportReviewPage() {
           <section className="review-workspace">
             <div className="source-comparison">
               <div className="source-comparison__header">
-                <div><p className="eyebrow">{t("review.visualSource")}</p><h2>{card.sourceLocator.sheetName}</h2></div>
-                <code>{card.sourceLocator.cellRange}</code>
+                <div><p className="eyebrow">{t("review.visualSource")}</p><h2>{card.sourceLocator.kind === "workbook" ? card.sourceLocator.sheetName : t("authoring.createdInApp")}</h2></div>
+                {card.sourceLocator.kind === "workbook" && <code>{card.sourceLocator.cellRange}</code>}
               </div>
-              <AssetImage
-                assetId={sourcePreview?.assetId ?? null}
-                variant="full"
-                alt={t("review.originalRegion", { range: card.sourceLocator.cellRange })}
-              />
+              {card.authoredDiagram ? (
+                <AuthoredDiagramView diagram={card.authoredDiagram} title={card.title ?? t("common.untitled")} />
+              ) : (
+                <AssetImage
+                  assetId={sourcePreview?.assetId ?? null}
+                  variant="full"
+                  alt={t("review.originalRegion", { range: card.sourceLocator.kind === "workbook" ? card.sourceLocator.cellRange : "—" })}
+                />
+              )}
             </div>
             <form
               className="review-form"

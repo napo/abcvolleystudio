@@ -17,6 +17,7 @@ import { useServices } from "../../app/services";
 import type { TrainingSession } from "../../domain/model";
 import { contentAssetUrl } from "../../infrastructure/content-package/loadContentPackage";
 import { AssetImage } from "../shared/AssetImage";
+import { AuthoredDiagramView } from "../authoring/AuthoredDiagramView";
 import { ReviewBadge } from "../shared/ReviewBadge";
 import { TagChip } from "../shared/TagChip";
 import { useTranslation } from "react-i18next";
@@ -105,7 +106,9 @@ export function CardDetailPage() {
     if (!card) return;
     setBusy("pdf");
     try {
-      const diagramUrl = diagram?.full ? contentAssetUrl(diagram.full.path) : null;
+      const diagramUrl = card.authoredDiagram
+        ? await (await import("../../infrastructure/export/authoredDiagramImage")).authoredDiagramToPng(card.authoredDiagram)
+        : diagram?.full ? contentAssetUrl(diagram.full.path) : null;
       const { exportCardPdf } = await import("../../infrastructure/export/cardPdf");
       await exportCardPdf(card, diagramUrl, __ABC_CONTENT_VERSION__, language);
     } finally {
@@ -128,7 +131,7 @@ export function CardDetailPage() {
           <p>{card.description ?? t("detail.noDescription")}</p>
         </div>
         <div className="detail-actions">
-          <Link className="button button--primary" to={`/review/${card.cardId}`}>
+          <Link className="button button--primary" to={card.sourceLocator.kind === "user" ? `/authoring/${card.cardId}` : `/review/${card.cardId}`}>
             <Pencil size={17} /> {t("detail.edit")}
           </Link>
           <button type="button" className="button" onClick={handleDuplicate} disabled={Boolean(busy)}>
@@ -146,11 +149,19 @@ export function CardDetailPage() {
       <section className="detail-layout">
         <div className="detail-main">
           <figure className="diagram-panel">
-            <AssetImage
-              assetId={diagram?.assetId ?? card.mediaAssetIds[0] ?? null}
-              variant="full"
-              alt={t("detail.diagramAlt", { title: card.title ?? t("common.untitled") })}
-            />
+            {card.authoredDiagram ? (
+              <AuthoredDiagramView
+                diagram={card.authoredDiagram}
+                className="authored-diagram"
+                title={t("detail.diagramAlt", { title: card.title ?? t("common.untitled") })}
+              />
+            ) : (
+              <AssetImage
+                assetId={diagram?.assetId ?? card.mediaAssetIds[0] ?? null}
+                variant="full"
+                alt={t("detail.diagramAlt", { title: card.title ?? t("common.untitled") })}
+              />
+            )}
             <figcaption>{t("detail.diagramCaption")}</figcaption>
           </figure>
           <div className="detail-sections">
@@ -200,16 +211,13 @@ export function CardDetailPage() {
           </section>
           <section className="provenance-card">
             <p className="eyebrow">{t("detail.provenance")}</p>
-            <h3>Davide Mazzanti</h3>
+            <h3>{card.sourceLocator.kind === "user" ? t("authoring.localAuthor") : "Davide Mazzanti"}</h3>
             <dl>
-              <div><dt>{t("common.source")}</dt><dd>{t("detail.privateArchive")}</dd></div>
-              <div><dt>{t("common.sheet")}</dt><dd>{card.sourceLocator.sheetName}</dd></div>
-              <div><dt>{t("common.range")}</dt><dd>{card.sourceLocator.cellRange}</dd></div>
+              <div><dt>{t("common.source")}</dt><dd>{card.sourceLocator.kind === "user" ? t("authoring.createdInApp") : t("detail.privateArchive")}</dd></div>
+              {card.sourceLocator.kind === "workbook" && <><div><dt>{t("common.sheet")}</dt><dd>{card.sourceLocator.sheetName}</dd></div><div><dt>{t("common.range")}</dt><dd>{card.sourceLocator.cellRange}</dd></div></>}
               <div><dt>{t("common.version")}</dt><dd>{__ABC_CONTENT_VERSION__}</dd></div>
             </dl>
-            <Link to={`/review/${card.cardId}`}>
-              <MapPin size={16} /> {t("detail.compare")}
-            </Link>
+            {card.sourceLocator.kind === "workbook" && <Link to={`/review/${card.cardId}`}><MapPin size={16} /> {t("detail.compare")}</Link>}
           </section>
           <p className="temporary-note">
             {t("detail.temporary")}

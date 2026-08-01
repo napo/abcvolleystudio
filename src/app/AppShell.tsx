@@ -4,6 +4,7 @@ import {
   ClipboardCheck,
   Library,
   Settings,
+  PenTool,
   Volleyball,
   WifiOff,
 } from "lucide-react";
@@ -15,6 +16,7 @@ import { setLanguage, type SupportedLanguage } from "../i18n";
 const navigation = [
   { to: "/", labelKey: "nav.catalog", icon: Library },
   { to: "/sessions", labelKey: "nav.sessions", icon: CalendarRange },
+  { to: "/authoring", labelKey: "nav.authoring", icon: PenTool },
   { to: "/methodology", labelKey: "nav.methodology", icon: BookOpen },
   { to: "/review", labelKey: "nav.review", icon: ClipboardCheck },
   { to: "/settings", labelKey: "nav.settings", icon: Settings },

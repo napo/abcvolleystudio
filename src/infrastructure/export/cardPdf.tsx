@@ -76,7 +76,7 @@ function CardPdfDocument({
           </View>
         </View>
         <Text style={styles.footer}>
-          {labels.source} {card.sourceLocator.sheetName} · {card.sourceLocator.cellRange} · {labels.catalog}{" "}
+          {labels.source} {sourceLabel(card, labels.createdInApp)} · {labels.catalog}{" "}
           {contentVersion} · {labels.attribution}: Davide Mazzanti
         </Text>
       </Page>
@@ -123,9 +123,15 @@ export async function exportCardPdf(
 }
 
 const pdfLabels = {
-  it: { documentTitle: "Scheda ABC Volley Studio", trainingCard: "Scheda di allenamento", untitled: "Scheda senza titolo", objectives: "Obiettivi", organisation: "Organizzazione", execution: "Svolgimento", rules: "Regole", constraints: "Vincoli", timing: "Tempi e rotazioni", minutes: "minuti", missing: "Dato non disponibile — richiede revisione", source: "Fonte", catalog: "Catalogo", attribution: "Autore e contenuti originali" },
-  en: { documentTitle: "ABC Volley Studio card", trainingCard: "Training card", untitled: "Untitled card", objectives: "Objectives", organisation: "Organisation", execution: "Execution", rules: "Rules", constraints: "Constraints", timing: "Timing and rotations", minutes: "minutes", missing: "Data unavailable — review required", source: "Source", catalog: "Catalog", attribution: "Original author and content" },
+  it: { documentTitle: "Scheda ABC Volley Studio", trainingCard: "Scheda di allenamento", untitled: "Scheda senza titolo", objectives: "Obiettivi", organisation: "Organizzazione", execution: "Svolgimento", rules: "Regole", constraints: "Vincoli", timing: "Tempi e rotazioni", minutes: "minuti", missing: "Dato non disponibile — richiede revisione", source: "Fonte", catalog: "Catalogo", attribution: "Autore e contenuti originali", createdInApp: "Creata nell’app" },
+  en: { documentTitle: "ABC Volley Studio card", trainingCard: "Training card", untitled: "Untitled card", objectives: "Objectives", organisation: "Organisation", execution: "Execution", rules: "Rules", constraints: "Constraints", timing: "Timing and rotations", minutes: "minutes", missing: "Data unavailable — review required", source: "Source", catalog: "Catalog", attribution: "Original author and content", createdInApp: "Created in the app" },
 } as const;
+
+function sourceLabel(card: TrainingCard, createdInApp: string) {
+  return card.sourceLocator.kind === "workbook"
+    ? `${card.sourceLocator.sheetName} · ${card.sourceLocator.cellRange}`
+    : createdInApp;
+}
 
 function slug(value: string) {
   return value

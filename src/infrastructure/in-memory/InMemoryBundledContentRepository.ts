@@ -69,6 +69,7 @@ function toSummary(card: TrainingCard): TrainingCardSummary {
     tagAssignments: structuredClone(card.tagAssignments),
     thumbnailAssetId,
     reviewStatus: card.reviewStatus,
+    authoredDiagram: card.authoredDiagram ?? null,
   };
 }
 

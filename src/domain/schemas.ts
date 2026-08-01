@@ -28,6 +28,33 @@ export const pdfSourceLocatorSchema = z.object({
   section: z.string().min(1),
 });
 
+export const userSourceLocatorSchema = z.object({
+  kind: z.literal("user"),
+  sourceDocumentId: z.string().min(1),
+  createdAt: z.string().min(1),
+});
+
+const authoredDiagramSchema = z.object({
+  schemaVersion: z.literal("1.0.0"),
+  width: z.number().positive(),
+  height: z.number().positive(),
+  backgroundColor: z.string(),
+  widgets: z.array(z.object({
+    widgetId: z.string(),
+    kind: z.enum(["fullCourt", "halfCourt", "doubleCourt", "net", "player", "coach", "ball", "cone", "ballCart", "targetZone", "line", "arrow", "dashedArrow", "curvedArrow", "text", "callout", "rotationTable", "rectangle", "ellipse", "bracket", "freehand", "image"]),
+    x: z.number(),
+    y: z.number(),
+    width: z.number().positive(),
+    height: z.number().positive(),
+    rotation: z.number(),
+    label: z.string(),
+    color: z.string(),
+    fillColor: z.string(),
+    points: z.array(z.object({ x: z.number(), y: z.number() })).nullable(),
+    imageDataUrl: z.string().nullable(),
+  })),
+});
+
 const tagAssignmentSchema = z.object({
   assignmentId: z.string(),
   termId: z.string(),
@@ -85,15 +112,16 @@ export const trainingCardSchema = z.object({
     z.object({
       contributorId: z.string(),
       role: z.enum(["author", "editor", "illustrator", "reviewer", "quotedAuthor"]),
-      sourceLocator: z.union([workbookSourceLocatorSchema, pdfSourceLocatorSchema]).optional(),
+      sourceLocator: z.union([workbookSourceLocatorSchema, pdfSourceLocatorSchema, userSourceLocatorSchema]).optional(),
     }),
   ),
   sourceDocumentId: z.string(),
-  sourceLocator: workbookSourceLocatorSchema,
+  sourceLocator: z.union([workbookSourceLocatorSchema, userSourceLocatorSchema]),
   originalImportedValues: z.array(originalValueSchema),
   fieldReview: fieldReviewSchema,
   reviewStatus: z.enum(["pending", "inReview", "approved", "needsReview", "rejected"]),
   currentRevisionId: z.string().nullable(),
+  authoredDiagram: authoredDiagramSchema.nullable().optional(),
 });
 
 const assetVariantSchema = z.object({
