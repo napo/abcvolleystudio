@@ -41,13 +41,14 @@ Full catalog vertical slice:
 - React, TypeScript and Vite responsive application
 - Tauri 2 desktop/mobile shell
 - 261 cards from nine official and legacy catalog sheets and 24 manually curated methodology concepts
-- in-memory bundled/user repositories and unified catalog
-- review, training-session composition, backup, single-card PDF export and one-page-per-card session PDF export
+- in-memory bundled repository, persistent IndexedDB user repository and unified catalog
+- review, training-session composition, searchable archive, usage/co-occurrence statistics, interactive theory-to-exercise map, backup, single-card PDF export and one-page-per-card session PDF export
 - visual authoring with editable volleyball courts, players, equipment, paths, annotations, freehand drawing and imported images
 - private-source Python pipeline with deterministic IDs and package validation
 
 The complete content artifact is generated in `.content-cache/` and is not
-committed. IndexedDB and SQLite adapters are not implemented yet.
+committed. User cards, revisions and archived sessions persist locally through
+IndexedDB; the native SQLite adapter remains a later Tauri milestone.
 
 ## Development
 
@@ -56,6 +57,7 @@ and Pillow.
 
 ```bash
 npm install
+python -m pip install ./tools/content_pipeline
 npm run content:build
 npm run dev
 ```

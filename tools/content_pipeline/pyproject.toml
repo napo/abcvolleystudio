@@ -1,6 +1,11 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "abc-content-pipeline"
 version = "0.1.0"
+description = "Private content-package pipeline for ABC Volley Studio"
 requires-python = ">=3.11"
 dependencies = [
   "openpyxl>=3.1,<4",
@@ -9,6 +14,10 @@ dependencies = [
 
 [project.scripts]
 abc-content = "abc_content_pipeline:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+py-modules = ["abc_content_pipeline"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

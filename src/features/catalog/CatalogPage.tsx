@@ -5,6 +5,7 @@ import { useServices } from "../../app/services";
 import type { ReviewStatus } from "../../domain/model";
 import { TrainingCardTile } from "./TrainingCardTile";
 import { useTranslation } from "react-i18next";
+import { cardHasMethodologyConcept } from "../methodology/methodologyCardLinks";
 
 export function CatalogPage() {
   const { t, i18n } = useTranslation();
@@ -14,10 +15,15 @@ export function CatalogPage() {
   const [view, setView] = useState<"grid" | "list">("grid");
   const [proposal, setProposal] = useState("");
   const [status, setStatus] = useState<ReviewStatus | "">("");
+  const [methodologyConceptId, setMethodologyConceptId] = useState("");
   const [sort, setSort] = useState<"titleAsc" | "titleDesc" | "source">("titleAsc");
   const { data: taxonomy } = useQuery({
     queryKey: ["taxonomy"],
     queryFn: () => bundled.getTaxonomy(),
+  });
+  const { data: concepts = [] } = useQuery({
+    queryKey: ["methodology"],
+    queryFn: () => bundled.getMethodologyConcepts(),
   });
   const { data: cards = [], isLoading } = useQuery({
     queryKey: ["cards", search, proposal, status, sort],
@@ -36,7 +42,9 @@ export function CatalogPage() {
   const proposalTerms = (taxonomy?.terms ?? []).filter(
     (term) => term.taxonomyId === "proposal-type",
   );
-  const hasFilters = Boolean(search || proposal || status);
+  const visibleCards = methodologyConceptId ? cards.filter((card) => cardHasMethodologyConcept(card, methodologyConceptId)) : cards;
+  const methodologyTerms = (taxonomy?.terms ?? []).filter((term) => concepts.some((concept) => concept.conceptId === term.termId) && cards.some((card) => cardHasMethodologyConcept(card, term.termId)));
+  const hasFilters = Boolean(search || proposal || status || methodologyConceptId);
 
   return (
     <main className="page page--catalog">
@@ -47,7 +55,7 @@ export function CatalogPage() {
           <p className="page-intro">{t("catalog.intro")}</p>
         </div>
         <div className="catalog-stat">
-          <strong>{cards.length}</strong>
+          <strong>{visibleCards.length}</strong>
           <span>{t("release.cardCount")}</span>
         </div>
       </header>
@@ -76,6 +84,13 @@ export function CatalogPage() {
                 {term.label[language] ?? term.label.it}
               </option>
             ))}
+          </select>
+        </div>
+        <div className="toolbar-select">
+          <BookFilterIcon />
+          <select value={methodologyConceptId} onChange={(event) => setMethodologyConceptId(event.target.value)} aria-label={t("catalog.methodologyFilter")}>
+            <option value="">{t("catalog.allMethodology")}</option>
+            {methodologyTerms.map((term) => <option key={term.termId} value={term.termId}>{term.label[language] ?? term.label.it} · {t("methodology.page")} {term.sourceLocator?.pageStart}</option>)}
           </select>
         </div>
         <div className="toolbar-select">
@@ -122,13 +137,14 @@ export function CatalogPage() {
 
       {hasFilters && (
         <div className="active-filter-line">
-          <span>{t("catalog.results", { count: cards.length })}</span>
+          <span>{t("catalog.results", { count: visibleCards.length })}</span>
           <button
             type="button"
             onClick={() => {
               setSearch("");
               setProposal("");
               setStatus("");
+              setMethodologyConceptId("");
             }}
           >
             {t("catalog.reset")}
@@ -138,9 +154,9 @@ export function CatalogPage() {
 
       {isLoading ? (
         <div className="catalog-loading">{t("catalog.loading")}</div>
-      ) : cards.length ? (
+      ) : visibleCards.length ? (
         <section className={`card-collection card-collection--${view}`}>
-          {cards.map((card) => (
+          {visibleCards.map((card) => (
             <TrainingCardTile key={card.cardId} card={card} terms={terms} view={view} />
           ))}
         </section>
@@ -153,4 +169,8 @@ export function CatalogPage() {
       )}
     </main>
   );
+}
+
+function BookFilterIcon() {
+  return <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>;
 }

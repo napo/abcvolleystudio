@@ -15,10 +15,10 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Clock3, Eye, FileDown, GripVertical, Plus, Trash2 } from "lucide-react";
+import { Archive, Clock3, Eye, FileDown, GripVertical, Plus, Trash2 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { v4 as uuidv4 } from "uuid";
 import { useServices } from "../../app/services";
 import type { TrainingCardSummary, TrainingSession, TrainingSessionItem } from "../../domain/model";
@@ -31,6 +31,7 @@ export function SessionComposerPage() {
   const language = i18n.resolvedLanguage === "en" ? "en" : "it";
   const { bundled, user, unified } = useServices();
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const [session, setSession] = useState<TrainingSession | null>(null);
   const [exporting, setExporting] = useState(false);
   const sensors = useSensors(
@@ -48,7 +49,7 @@ export function SessionComposerPage() {
 
   useEffect(() => {
     if (session || !sessions.length) return;
-    setSession(sessions[0] ?? null);
+    setSession(sessions.find((candidate) => !candidate.archivedAt) ?? null);
   }, [session, sessions]);
 
   function ensureSession(): TrainingSession {
@@ -58,8 +59,14 @@ export function SessionComposerPage() {
       sessionId: uuidv4(),
       title: t("session.newTitle"),
       date: null,
+      scheduledAt: null,
+      teamName: null,
+      coachName: null,
+      competition: null,
+      participantCounts: { setter: 0, middleBlocker: 0, opposite: 0, outsideHitter: 0, libero: 0 },
       notes: null,
       items: [],
+      archivedAt: null,
       createdAt: now,
       updatedAt: now,
     };
@@ -135,6 +142,16 @@ export function SessionComposerPage() {
     }
   }
 
+  async function archiveSession() {
+    if (!session || !canArchive(session)) return;
+    const archived = structuredClone(session);
+    archived.archivedAt = new Date().toISOString();
+    await persist(archived);
+    setSession(null);
+    await queryClient.invalidateQueries({ queryKey: ["sessions"] });
+    navigate("/archive");
+  }
+
   const totalMinutes =
     session?.items.reduce((total, item) => total + (item.durationMinutes ?? 0), 0) ?? 0;
 
@@ -146,8 +163,33 @@ export function SessionComposerPage() {
           <h1>{t("session.title")}</h1>
           <p className="page-intro">{t("session.intro")}</p>
         </div>
-        <div className="catalog-stat"><strong>{totalMinutes}</strong><span>{t("session.planned")}</span></div>
+        <div className="session-header-actions">
+          <div className="catalog-stat"><strong>{totalMinutes}</strong><span>{t("session.planned")}</span></div>
+          <button type="button" className="button" onClick={handlePdf} disabled={!session?.items.length || exporting}>
+            <FileDown size={17} /> {exporting ? t("session.exporting") : t("session.exportPdf")}
+          </button>
+          <button type="button" className="button button--primary" onClick={archiveSession} disabled={!session || !canArchive(session)}>
+            <Archive size={17} /> {t("session.archive")}
+          </button>
+        </div>
       </header>
+      <section className="session-metadata panel">
+        <label><span>{t("session.teamName")}</span><input value={session?.teamName ?? ""} onChange={(event) => updateSessionField(ensureSession, persist, "teamName", event.target.value || null)} /></label>
+        <label><span>{t("session.coachName")}</span><input value={session?.coachName ?? ""} onChange={(event) => updateSessionField(ensureSession, persist, "coachName", event.target.value || null)} /></label>
+        <label><span>{t("session.scheduledAt")}</span><input type="datetime-local" value={toDateTimeInput(session?.scheduledAt)} onChange={(event) => updateSessionField(ensureSession, persist, "scheduledAt", event.target.value ? new Date(event.target.value).toISOString() : null)} /></label>
+        <label><span>{t("session.competition")}</span><input value={session?.competition ?? ""} onChange={(event) => updateSessionField(ensureSession, persist, "competition", event.target.value || null)} /></label>
+        <fieldset className="participant-counts">
+          <legend>{t("session.expectedParticipants")}</legend>
+          {(["setter", "middleBlocker", "opposite", "outsideHitter", "libero"] as const).map((role) => (
+            <label key={role}><span>{t(`roles.${role}`)}</span><input type="number" min="0" value={session?.participantCounts?.[role] ?? 0} onChange={(event) => {
+              const next = ensureSession();
+              next.participantCounts ??= { setter: 0, middleBlocker: 0, opposite: 0, outsideHitter: 0, libero: 0 };
+              next.participantCounts[role] = Math.max(0, Number(event.target.value));
+              void persist(next);
+            }} /></label>
+          ))}
+        </fieldset>
+      </section>
       <div className="session-layout">
         <section className="panel">
           <div className="panel__header">
@@ -180,12 +222,7 @@ export function SessionComposerPage() {
                 aria-label={t("session.titleLabel")}
               />
             </div>
-            <div className="session-actions">
-              <span className="meta-inline"><Clock3 size={16} /> {t("session.memory")}</span>
-              <button type="button" className="button button--primary" onClick={handlePdf} disabled={!session?.items.length || exporting}>
-                <FileDown size={17} /> {exporting ? t("session.exporting") : t("session.exportPdf")}
-              </button>
-            </div>
+            <span className="meta-inline"><Clock3 size={16} /> {t("session.memory")}</span>
           </div>
           {!session?.items.length ? (
             <div className="empty-state empty-state--compact">
@@ -222,6 +259,28 @@ export function SessionComposerPage() {
       </div>
     </main>
   );
+}
+
+function updateSessionField<K extends "teamName" | "coachName" | "scheduledAt" | "competition">(
+  ensureSession: () => TrainingSession,
+  persist: (session: TrainingSession) => Promise<void>,
+  field: K,
+  value: TrainingSession[K],
+) {
+  const next = ensureSession();
+  next[field] = value;
+  void persist(next);
+}
+
+function toDateTimeInput(value: string | null | undefined) {
+  if (!value) return "";
+  const date = new Date(value);
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
+  return local.toISOString().slice(0, 16);
+}
+
+function canArchive(session: TrainingSession) {
+  return Boolean(session.teamName?.trim() && session.coachName?.trim() && session.scheduledAt && session.competition?.trim() && session.items.length);
 }
 
 function SortableSessionItem({

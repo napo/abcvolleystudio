@@ -4,16 +4,22 @@ import { useServices } from "../../app/services";
 import type { MethodologyConcept } from "../../domain/model";
 import { useTranslation } from "react-i18next";
 import { methodologyEnglish } from "../../i18n/methodology.en";
+import { Link } from "react-router-dom";
+import { cardHasMethodologyConcept } from "./methodologyCardLinks";
 
 const groups: MethodologyConcept["conceptType"][] = ["abcPhase", "techniqueMoment", "proposalType", "trainingMethod", "coachingProcess"];
 
 export function MethodologyPage() {
   const { t, i18n } = useTranslation();
   const english = i18n.resolvedLanguage === "en";
-  const { bundled } = useServices();
+  const { bundled, unified } = useServices();
   const { data: concepts = [] } = useQuery({
     queryKey: ["methodology"],
     queryFn: () => bundled.getMethodologyConcepts(),
+  });
+  const { data: cards = [] } = useQuery({
+    queryKey: ["cards", "methodology"],
+    queryFn: () => unified.listCards(),
   });
   return (
     <main className="page methodology-page">
@@ -44,6 +50,7 @@ export function MethodologyPage() {
                   <h3>{english ? methodologyEnglish[concept.conceptId]?.name ?? concept.name : concept.name}</h3>
                   <p>{english ? methodologyEnglish[concept.conceptId]?.definition ?? concept.definition : concept.definition}</p>
                   <small>{t("methodology.page")} {concept.sourceLocator.pageStart}{concept.sourceLocator.pageEnd !== concept.sourceLocator.pageStart ? `–${concept.sourceLocator.pageEnd}` : ""}</small>
+                  <Link to={`/theory-exercises?concept=${concept.conceptId}`}>{t("methodology.viewExercises", { count: cards.filter((card) => cardHasMethodologyConcept(card, concept.conceptId)).length })}</Link>
                 </article>
               ))}
             </div>

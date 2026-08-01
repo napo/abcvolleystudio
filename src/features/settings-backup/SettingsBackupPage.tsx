@@ -79,13 +79,13 @@ export function SettingsBackupPage() {
         <section className="settings-card">
           <span className="settings-card__icon"><HardDrive /></span>
           <p className="eyebrow">{t("settings.adapter")}</p>
-          <h2>{t("settings.temporary")}</h2>
+          <h2>{t(`settings.adapters.${user.adapterKind}`)}</h2>
           <dl>
             <div><dt>{t("settings.userCards")}</dt><dd>{snapshot?.cards.length ?? 0}</dd></div>
             <div><dt>{t("settings.revisions")}</dt><dd>{snapshot?.revisions.length ?? 0}</dd></div>
             <div><dt>{t("settings.sessions")}</dt><dd>{snapshot?.sessions.length ?? 0}</dd></div>
           </dl>
-          <p className="settings-hint">{t("settings.futureAdapters")}</p>
+          <p className="settings-hint">{t("settings.persistenceHint")}</p>
         </section>
         <section className="settings-card settings-card--wide">
           <span className="settings-card__icon"><ArchiveRestore /></span>

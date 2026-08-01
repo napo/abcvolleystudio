@@ -5,6 +5,9 @@ import {
   Library,
   Settings,
   PenTool,
+  Archive,
+  BarChart3,
+  Network,
   Volleyball,
   WifiOff,
 } from "lucide-react";
@@ -17,7 +20,10 @@ const navigation = [
   { to: "/", labelKey: "nav.catalog", icon: Library },
   { to: "/sessions", labelKey: "nav.sessions", icon: CalendarRange },
   { to: "/authoring", labelKey: "nav.authoring", icon: PenTool },
+  { to: "/archive", labelKey: "nav.archive", icon: Archive },
+  { to: "/statistics", labelKey: "nav.statistics", icon: BarChart3 },
   { to: "/methodology", labelKey: "nav.methodology", icon: BookOpen },
+  { to: "/theory-exercises", labelKey: "nav.theoryExercises", icon: Network },
   { to: "/review", labelKey: "nav.review", icon: ClipboardCheck },
   { to: "/settings", labelKey: "nav.settings", icon: Settings },
 ];

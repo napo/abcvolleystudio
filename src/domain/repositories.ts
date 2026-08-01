@@ -24,6 +24,7 @@ export interface BundledContentRepository {
 }
 
 export interface UserContentRepository {
+  readonly adapterKind: "memory" | "indexedDb" | "sqlite";
   listUserCards(): Promise<TrainingCard[]>;
   getUserCard(cardId: string): Promise<TrainingCard | null>;
   saveUserCard(card: TrainingCard): Promise<void>;

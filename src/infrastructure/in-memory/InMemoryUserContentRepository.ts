@@ -5,6 +5,7 @@ import type {
 } from "../../domain/repositories";
 
 export class InMemoryUserContentRepository implements UserContentRepository {
+  readonly adapterKind = "memory" as const;
   private cards = new Map<string, TrainingCard>();
   private revisions = new Map<string, Revision>();
   private activeRevisionIds = new Map<string, string>();
@@ -68,16 +69,16 @@ export class InMemoryUserContentRepository implements UserContentRepository {
   }
 
   async listSessions() {
-    return structuredClone([...this.sessions.values()]);
+    return structuredClone([...this.sessions.values()].map(normalizeSession));
   }
 
   async getSession(sessionId: string) {
     const session = this.sessions.get(sessionId);
-    return session ? structuredClone(session) : null;
+    return session ? structuredClone(normalizeSession(session)) : null;
   }
 
   async saveSession(session: TrainingSession) {
-    this.sessions.set(session.sessionId, structuredClone(session));
+    this.sessions.set(session.sessionId, structuredClone(normalizeSession(session)));
   }
 
   async deleteSession(sessionId: string) {
@@ -104,8 +105,20 @@ export class InMemoryUserContentRepository implements UserContentRepository {
       snapshot.revisions.map((revision) => [revision.revisionId, structuredClone(revision)]),
     );
     this.sessions = new Map(
-      snapshot.sessions.map((session) => [session.sessionId, structuredClone(session)]),
+      snapshot.sessions.map((session) => [session.sessionId, structuredClone(normalizeSession(session))]),
     );
     this.activeRevisionIds = new Map(Object.entries(snapshot.activeRevisionIds));
   }
+}
+
+function normalizeSession(session: TrainingSession): TrainingSession {
+  return {
+    ...session,
+    scheduledAt: session.scheduledAt ?? session.date ?? null,
+    teamName: session.teamName ?? null,
+    coachName: session.coachName ?? null,
+    competition: session.competition ?? null,
+    participantCounts: session.participantCounts ?? { setter: 0, middleBlocker: 0, opposite: 0, outsideHitter: 0, libero: 0 },
+    archivedAt: session.archivedAt ?? null,
+  };
 }

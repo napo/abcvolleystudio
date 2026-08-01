@@ -2,11 +2,11 @@ import { useEffect, useState, type ReactNode } from "react";
 import { UnifiedContentService } from "../application/UnifiedContentService";
 import { loadContentPackage } from "../infrastructure/content-package/loadContentPackage";
 import { InMemoryBundledContentRepository } from "../infrastructure/in-memory/InMemoryBundledContentRepository";
-import { InMemoryUserContentRepository } from "../infrastructure/in-memory/InMemoryUserContentRepository";
+import { IndexedDbUserContentRepository } from "../infrastructure/indexed-db/IndexedDbUserContentRepository";
 import { ServicesContext, type AppServices } from "./services";
 import { useTranslation } from "react-i18next";
 
-const userRepository = new InMemoryUserContentRepository();
+const userRepositoryPromise = IndexedDbUserContentRepository.open();
 
 export function AppBootstrap({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
@@ -15,8 +15,8 @@ export function AppBootstrap({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
-    loadContentPackage()
-      .then((content) => {
+    Promise.all([loadContentPackage(), userRepositoryPromise])
+      .then(([content, userRepository]) => {
         if (!active) return;
         const bundled = new InMemoryBundledContentRepository(content);
         setServices({

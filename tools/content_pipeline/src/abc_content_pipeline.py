@@ -23,7 +23,16 @@ from openpyxl import load_workbook
 from openpyxl.utils.cell import range_boundaries
 from PIL import Image, ImageDraw, ImageFont
 
-PROJECT_ROOT = Path(__file__).resolve().parents[3]
+def find_project_root() -> Path:
+    """Locate the repository when invoked either from source or as an installed CLI."""
+    candidates = [Path.cwd(), *Path.cwd().parents, *Path(__file__).resolve().parents]
+    for candidate in candidates:
+        if (candidate / "tools" / "content_pipeline" / "config" / "catalog.json").is_file():
+            return candidate
+    raise RuntimeError("ABC Volley Studio project root not found")
+
+
+PROJECT_ROOT = find_project_root()
 CONFIG_ROOT = PROJECT_ROOT / "tools" / "content_pipeline" / "config"
 DEFAULT_SOURCE_ROOT = PROJECT_ROOT / "sources"
 DEFAULT_OUTPUT_ROOT = PROJECT_ROOT / ".content-cache"

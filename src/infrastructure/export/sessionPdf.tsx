@@ -48,6 +48,7 @@ function SessionPdfDocument({
             <View>
               <Text style={styles.eyebrow}>ABC Volley Studio · {labels.trainingSession}</Text>
               <Text style={styles.sessionTitle}>{session.title} · {labels.card} {index + 1}/{entries.length}</Text>
+              <Text style={styles.sessionTitle}>{sessionMeta(session, labels)}</Text>
             </View>
             <Text style={styles.duration}>
               {entry.durationMinutes === null ? labels.durationMissing : `${entry.durationMinutes} ${labels.minutes}`}
@@ -124,9 +125,20 @@ export async function exportSessionPdf(
 }
 
 const pdfLabels = {
-  it: { trainingSession: "Allenamento", card: "scheda", untitled: "Scheda senza titolo", durationMissing: "Durata da assegnare", minutes: "min", imageMissing: "Diagramma non disponibile", note: "Nota", objectives: "Obiettivi", organisation: "Organizzazione", execution: "Svolgimento", rules: "Regole", constraints: "Vincoli", sourceTiming: "Tempi originali e rotazioni", missing: "Dato non disponibile — richiede revisione", source: "Fonte", catalog: "Catalogo", total: "Totale allenamento", createdInApp: "Creata nell’app" },
-  en: { trainingSession: "Training session", card: "card", untitled: "Untitled card", durationMissing: "Duration not assigned", minutes: "min", imageMissing: "Diagram unavailable", note: "Note", objectives: "Objectives", organisation: "Organisation", execution: "Execution", rules: "Rules", constraints: "Constraints", sourceTiming: "Original timing and rotations", missing: "Data unavailable — review required", source: "Source", catalog: "Catalog", total: "Training total", createdInApp: "Created in the app" },
+  it: { trainingSession: "Allenamento", card: "scheda", untitled: "Scheda senza titolo", durationMissing: "Durata da assegnare", minutes: "min", imageMissing: "Diagramma non disponibile", note: "Nota", objectives: "Obiettivi", organisation: "Organizzazione", execution: "Svolgimento", rules: "Regole", constraints: "Vincoli", sourceTiming: "Tempi originali e rotazioni", missing: "Dato non disponibile — richiede revisione", source: "Fonte", catalog: "Catalogo", total: "Totale allenamento", createdInApp: "Creata nell’app", coach: "Allenatore", participants: "Partecipanti", roles: ["P", "C", "O", "L", "Lib"] },
+  en: { trainingSession: "Training session", card: "card", untitled: "Untitled card", durationMissing: "Duration not assigned", minutes: "min", imageMissing: "Diagram unavailable", note: "Note", objectives: "Objectives", organisation: "Organisation", execution: "Execution", rules: "Rules", constraints: "Constraints", sourceTiming: "Original timing and rotations", missing: "Data unavailable — review required", source: "Source", catalog: "Catalog", total: "Training total", createdInApp: "Created in the app", coach: "Coach", participants: "Participants", roles: ["S", "MB", "O", "OH", "L"] },
 } as const;
+
+function sessionMeta(session: TrainingSession, labels: { coach: string; participants: string; roles: readonly string[] }) {
+  const counts = Object.values(session.participantCounts);
+  return [
+    session.teamName,
+    session.competition,
+    session.coachName ? `${labels.coach}: ${session.coachName}` : null,
+    session.scheduledAt ? new Date(session.scheduledAt).toLocaleString() : null,
+    `${labels.participants}: ${counts.map((count, index) => `${labels.roles[index]} ${count}`).join(", ")}`,
+  ].filter(Boolean).join(" · ");
+}
 
 function sourceLabel(card: TrainingCard, createdInApp: string) {
   return card.sourceLocator.kind === "workbook"

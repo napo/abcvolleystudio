@@ -252,12 +252,21 @@ export interface TrainingSessionItem {
   note: string | null;
 }
 
+export type VolleyballRole = "setter" | "middleBlocker" | "opposite" | "outsideHitter" | "libero";
+export type SessionParticipantCounts = Record<VolleyballRole, number>;
+
 export interface TrainingSession {
   sessionId: EntityId;
   title: string;
   date: string | null;
+  scheduledAt: string | null;
+  teamName: string | null;
+  coachName: string | null;
+  competition: string | null;
+  participantCounts: SessionParticipantCounts;
   notes: string | null;
   items: TrainingSessionItem[];
+  archivedAt: string | null;
   createdAt: string;
   updatedAt: string;
 }

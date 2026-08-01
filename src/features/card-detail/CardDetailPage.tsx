@@ -7,6 +7,7 @@ import {
   MapPin,
   Pencil,
   RotateCcw,
+  BookOpen,
   Users,
 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -21,6 +22,8 @@ import { AuthoredDiagramView } from "../authoring/AuthoredDiagramView";
 import { ReviewBadge } from "../shared/ReviewBadge";
 import { TagChip } from "../shared/TagChip";
 import { useTranslation } from "react-i18next";
+import { methodologyEnglish } from "../../i18n/methodology.en";
+import { methodologyLinksForCard } from "../methodology/methodologyCardLinks";
 
 export function CardDetailPage() {
   const { t, i18n } = useTranslation();
@@ -37,6 +40,10 @@ export function CardDetailPage() {
   const { data: taxonomy } = useQuery({
     queryKey: ["taxonomy"],
     queryFn: () => bundled.getTaxonomy(),
+  });
+  const { data: concepts = [] } = useQuery({
+    queryKey: ["methodology"],
+    queryFn: () => bundled.getMethodologyConcepts(),
   });
   const card = resolved?.card;
   const { data: assets = [] } = useQuery({
@@ -59,6 +66,7 @@ export function CardDetailPage() {
     );
   }
   const diagram = assets.find((asset) => asset?.kind === "diagram");
+  const methodologyLinks = methodologyLinksForCard(card, concepts);
 
   async function handleDuplicate() {
     if (!card) return;
@@ -83,8 +91,14 @@ export function CardDetailPage() {
       sessionId: uuidv4(),
       title: t("detail.draftSession"),
       date: null,
+      scheduledAt: null,
+      teamName: null,
+      coachName: null,
+      competition: null,
+      participantCounts: { setter: 0, middleBlocker: 0, opposite: 0, outsideHitter: 0, libero: 0 },
       notes: null,
       items: [],
+      archivedAt: null,
       createdAt: now,
       updatedAt: now,
     };
@@ -208,6 +222,18 @@ export function CardDetailPage() {
                 />
               ))}
             </div>
+          </section>
+          <section className="book-reference-card">
+            <p className="eyebrow"><BookOpen size={15} /> {t("detail.bookReferences")}</p>
+            {methodologyLinks.length ? methodologyLinks.map(({ concept, status }) => {
+              const translated = methodologyEnglish[concept.conceptId];
+              const name = language === "en" ? translated?.name ?? concept.name : concept.name;
+              const definition = language === "en" ? translated?.definition ?? concept.definition : concept.definition;
+              return <Link key={concept.conceptId} to={`/theory-exercises?concept=${concept.conceptId}&card=${card.cardId}`} className={`book-reference book-reference--${status}`}>
+                <span><strong>{name}</strong><small>{t("methodology.page")} {concept.sourceLocator.pageStart}{concept.sourceLocator.pageEnd !== concept.sourceLocator.pageStart ? `–${concept.sourceLocator.pageEnd}` : ""} · {t(`theoryExercises.${status}`)}</small></span>
+                <p>{definition}</p>
+              </Link>;
+            }) : <p>{t("detail.noBookReferences")}</p>}
           </section>
           <section className="provenance-card">
             <p className="eyebrow">{t("detail.provenance")}</p>

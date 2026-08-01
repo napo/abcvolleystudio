@@ -58,9 +58,10 @@ This repository owns all local mutations:
 - revision history and active-revision selection;
 - local deletion of user-created cards and revisions.
 
-The current application uses an in-memory adapter. IndexedDB is the next web adapter and
-SQLite is the next Tauri adapter. Storage-specific identifiers and APIs must
-not leak into domain or application services.
+The application uses IndexedDB as its persistent web/WebView adapter and keeps
+the in-memory implementation for unit tests. SQLite remains the next native
+Tauri adapter. Storage-specific identifiers and APIs must not leak into domain
+or application services.
 
 Every revision of a bundled card records:
 
@@ -85,9 +86,9 @@ interface UserContentRepository {
 ```
 
 The implemented contract also owns sessions, user assets and portable backup
-snapshots. `IndexedDbUserContentRepository` and `SqliteUserContentRepository`
-are declared as future adapters but intentionally have no implementation in the
-current in-memory prototype.
+snapshots. `IndexedDbUserContentRepository` persists the complete user snapshot
+after each serialized mutation. `SqliteUserContentRepository` remains a future
+adapter and must preserve the same domain-level behavior.
 
 ### Unified content service
 
