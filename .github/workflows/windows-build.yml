@@ -1,0 +1,52 @@
+name: Windows installer
+
+on:
+  workflow_dispatch:
+    inputs:
+      content_version:
+        description: Knowledge package version contained in the archive
+        required: true
+        default: 0.2.0
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    env:
+      ABC_CONTENT_PACKAGE_DIR: ${{ github.workspace }}\.content-cache
+      ABC_CONTENT_PACKAGE_URL: ${{ secrets.ABC_CONTENT_PACKAGE_URL }}
+      ABC_CONTENT_PACKAGE_SHA256: ${{ secrets.ABC_CONTENT_PACKAGE_SHA256 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Download and verify private knowledge package
+        shell: pwsh
+        run: |
+          if (-not $env:ABC_CONTENT_PACKAGE_URL) { throw "ABC_CONTENT_PACKAGE_URL is not configured" }
+          if (-not $env:ABC_CONTENT_PACKAGE_SHA256) { throw "ABC_CONTENT_PACKAGE_SHA256 is not configured" }
+          $archive = Join-Path $env:RUNNER_TEMP "abc-content-package.zip"
+          Invoke-WebRequest -Uri $env:ABC_CONTENT_PACKAGE_URL -OutFile $archive
+          $actual = (Get-FileHash -Path $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $env:ABC_CONTENT_PACKAGE_SHA256.ToLowerInvariant()) {
+            throw "Knowledge package checksum mismatch"
+          }
+          New-Item -ItemType Directory -Force -Path $env:ABC_CONTENT_PACKAGE_DIR | Out-Null
+          Expand-Archive -Path $archive -DestinationPath $env:ABC_CONTENT_PACKAGE_DIR
+          $manifest = Join-Path $env:ABC_CONTENT_PACKAGE_DIR "${{ inputs.content_version }}\manifest.json"
+          if (-not (Test-Path $manifest)) { throw "Expected manifest not found: $manifest" }
+      - run: npm ci
+      - run: npm run content:validate -- --package "${{ env.ABC_CONTENT_PACKAGE_DIR }}\${{ inputs.content_version }}"
+      - name: Build MSI and NSIS installers
+        run: npm run tauri -- build --bundles msi,nsis
+      - uses: actions/upload-artifact@v4
+        with:
+          name: abc-volley-studio-windows-${{ inputs.content_version }}
+          if-no-files-found: error
+          path: |
+            src-tauri/target/release/bundle/msi/*.msi
+            src-tauri/target/release/bundle/nsis/*.exe
