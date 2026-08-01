@@ -1,0 +1,244 @@
+{
+  "concepts": [
+    {
+      "conceptId": "abc-act",
+      "conceptType": "abcPhase",
+      "name": "Act",
+      "definition": "Fase della responsabilità e della finalizzazione: agire per fare punto o mettere in difficoltà l’avversario.",
+      "pageStart": 7,
+      "pageEnd": 7,
+      "section": "ACT: allena il tuo corpo",
+      "relations": [{ "relationType": "hasIntention", "targetConceptId": "intention-finalize" }]
+    },
+    {
+      "conceptId": "abc-breathe",
+      "conceptType": "abcPhase",
+      "name": "Breathe",
+      "definition": "Fase dell’ordine: gestire tempo e spazio rispettando ruoli e regole tra primo e secondo tocco.",
+      "pageStart": 8,
+      "pageEnd": 8,
+      "section": "BREATHE: ascolta le emozioni",
+      "relations": [{ "relationType": "hasIntention", "targetConceptId": "intention-organize" }]
+    },
+    {
+      "conceptId": "abc-connect",
+      "conceptType": "abcPhase",
+      "name": "Connect",
+      "definition": "Fase della disponibilità e della scelta, nella quale si costruisce l’intesa tra alzata e attacco.",
+      "pageStart": 9,
+      "pageEnd": 9,
+      "section": "CONNECT: dirigi la tua mente",
+      "relations": [{ "relationType": "hasIntention", "targetConceptId": "intention-choose" }]
+    },
+    {
+      "conceptId": "moment-before",
+      "conceptType": "techniqueMoment",
+      "name": "Prima",
+      "definition": "Preparazione dell’azione: transizioni e posture di attesa che rendono disponibile il gesto successivo.",
+      "pageStart": 14,
+      "pageEnd": 14,
+      "section": "Il prima",
+      "relations": []
+    },
+    {
+      "conceptId": "moment-during",
+      "conceptType": "techniqueMoment",
+      "name": "Durante",
+      "definition": "Esecuzione nella quale il gesto prende forma e l’atleta sceglie come risolvere la situazione.",
+      "pageStart": 14,
+      "pageEnd": 14,
+      "section": "Il durante",
+      "relations": []
+    },
+    {
+      "conceptId": "moment-after",
+      "conceptType": "techniqueMoment",
+      "name": "Dopo",
+      "definition": "Uscita dall’azione, recupero dell’equilibrio e valutazione tra intenzione, risultato e percezioni.",
+      "pageStart": 14,
+      "pageEnd": 15,
+      "section": "Il dopo",
+      "relations": []
+    },
+    {
+      "conceptId": "proposal-drill-to-feel",
+      "conceptType": "proposalType",
+      "name": "Drill to Feel",
+      "definition": "Proposta semplificata e interrotta che aumenta le ripetizioni per costruire una percezione.",
+      "pageStart": 29,
+      "pageEnd": 29,
+      "section": "Catalogare le proposte",
+      "relations": [{ "relationType": "hasRepresentativeness", "targetConceptId": "representativeness-low" }]
+    },
+    {
+      "conceptId": "proposal-small-sided-games",
+      "conceptType": "proposalType",
+      "name": "Small Sided Games",
+      "definition": "Situazione di gioco ridotta o modificata per rendere visibili relazioni e nuove soluzioni.",
+      "pageStart": 29,
+      "pageEnd": 30,
+      "section": "Catalogare le proposte",
+      "relations": [{ "relationType": "hasRepresentativeness", "targetConceptId": "representativeness-medium" }]
+    },
+    {
+      "conceptId": "proposal-game-like",
+      "conceptType": "proposalType",
+      "name": "Game Like",
+      "definition": "Situazione vicina al sei contro sei che ripete un contesto senza rispettare necessariamente il flusso completo.",
+      "pageStart": 30,
+      "pageEnd": 30,
+      "section": "Catalogare le proposte",
+      "relations": [{ "relationType": "hasRepresentativeness", "targetConceptId": "representativeness-high" }]
+    },
+    {
+      "conceptId": "proposal-match",
+      "conceptType": "proposalType",
+      "name": "Match",
+      "definition": "Gioco senza modifiche usato per osservare, verificare e lasciare completa autonomia agli atleti.",
+      "pageStart": 30,
+      "pageEnd": 30,
+      "section": "Catalogare le proposte",
+      "relations": [{ "relationType": "hasRepresentativeness", "targetConceptId": "representativeness-real" }]
+    },
+    {
+      "conceptId": "method-analytic",
+      "conceptType": "trainingMethod",
+      "name": "Metodo analitico",
+      "definition": "Isola una parte del gesto e riduce la complessità per aiutare a costruire una sensazione.",
+      "pageStart": 27,
+      "pageEnd": 27,
+      "section": "I metodi",
+      "relations": [{ "relationType": "appliesTo", "targetConceptId": "proposal-drill-to-feel" }]
+    },
+    {
+      "conceptId": "method-constant",
+      "conceptType": "trainingMethod",
+      "name": "Metodo costante",
+      "definition": "Ripete lo stesso gesto nella stessa situazione per aumentare le esperienze su una percezione.",
+      "pageStart": 27,
+      "pageEnd": 27,
+      "section": "I metodi",
+      "relations": [{ "relationType": "appliesTo", "targetConceptId": "proposal-drill-to-feel" }]
+    },
+    {
+      "conceptId": "method-serial",
+      "conceptType": "trainingMethod",
+      "name": "Metodo seriale",
+      "definition": "Ripete una sequenza tecnica per collegare fondamentali e aumentare gradualmente la variabilità.",
+      "pageStart": 27,
+      "pageEnd": 27,
+      "section": "I metodi",
+      "relations": [{ "relationType": "appliesTo", "targetConceptId": "proposal-small-sided-games" }]
+    },
+    {
+      "conceptId": "method-random",
+      "conceptType": "trainingMethod",
+      "name": "Metodo random",
+      "definition": "Rompe la sequenza, impedisce la previsione e avvicina l’esperienza alle condizioni di gioco.",
+      "pageStart": 27,
+      "pageEnd": 27,
+      "section": "I metodi",
+      "relations": [{ "relationType": "appliesTo", "targetConceptId": "proposal-game-like" }]
+    },
+    {
+      "conceptId": "method-alternated",
+      "conceptType": "trainingMethod",
+      "name": "Metodo alternato",
+      "definition": "Alterna ripetizioni isolate sul riferimento ed esecuzione libera dell’intera azione.",
+      "pageStart": 28,
+      "pageEnd": 28,
+      "section": "I metodi",
+      "relations": [{ "relationType": "appliesTo", "targetConceptId": "proposal-drill-to-feel" }]
+    },
+    {
+      "conceptId": "method-constraint-led",
+      "conceptType": "trainingMethod",
+      "name": "Constraint Led Approach",
+      "definition": "Modifica spazio, tempo o regole per guidare l’ambiente e far emergere risposte adattive.",
+      "pageStart": 28,
+      "pageEnd": 28,
+      "section": "I metodi",
+      "relations": [{ "relationType": "appliesTo", "targetConceptId": "proposal-small-sided-games" }]
+    },
+    {
+      "conceptId": "method-error-amplification",
+      "conceptType": "trainingMethod",
+      "name": "Amplificazione dell’errore",
+      "definition": "Rende più visibile una componente dell’errore per favorirne percezione e gestione consapevole.",
+      "pageStart": 28,
+      "pageEnd": 28,
+      "section": "I metodi",
+      "relations": [{ "relationType": "appliesTo", "targetConceptId": "proposal-small-sided-games" }]
+    },
+    {
+      "conceptId": "method-new-and-old",
+      "conceptType": "trainingMethod",
+      "name": "New and Old",
+      "definition": "Parte da una soluzione conosciuta e la mette in rapida relazione con una possibilità più evoluta.",
+      "pageStart": 28,
+      "pageEnd": 28,
+      "section": "I metodi",
+      "relations": [{ "relationType": "appliesTo", "targetConceptId": "proposal-small-sided-games" }]
+    },
+    {
+      "conceptId": "method-differential-learning",
+      "conceptType": "trainingMethod",
+      "name": "Differential Learning",
+      "definition": "Introduce variazioni anche estreme per ampliare le soluzioni personali funzionali.",
+      "pageStart": 28,
+      "pageEnd": 28,
+      "section": "I metodi",
+      "relations": [{ "relationType": "appliesTo", "targetConceptId": "proposal-game-like" }]
+    },
+    {
+      "conceptId": "method-free-play",
+      "conceptType": "trainingMethod",
+      "name": "Gioco libero",
+      "definition": "Lascia emergere il gesto nella relazione con il gioco e con il fine tattico.",
+      "pageStart": 28,
+      "pageEnd": 28,
+      "section": "I metodi",
+      "relations": [{ "relationType": "appliesTo", "targetConceptId": "proposal-match" }]
+    },
+    {
+      "conceptId": "process-explain",
+      "conceptType": "coachingProcess",
+      "name": "Spiega",
+      "definition": "Presenta intenzione, riferimento e dinamica in modo essenziale, lasciando spazio all’esperienza.",
+      "pageStart": 32,
+      "pageEnd": 33,
+      "section": "Guidare un allenamento",
+      "relations": []
+    },
+    {
+      "conceptId": "process-observe",
+      "conceptType": "coachingProcess",
+      "name": "Osserva",
+      "definition": "Raccoglie evidenze sull’azione prima di intervenire, mantenendo il focus sull’obiettivo scelto.",
+      "pageStart": 32,
+      "pageEnd": 36,
+      "section": "Guidare un allenamento",
+      "relations": []
+    },
+    {
+      "conceptId": "process-identify",
+      "conceptType": "coachingProcess",
+      "name": "Individua",
+      "definition": "Distingue ciò che limita l’azione e seleziona il riferimento più utile da rendere percepibile.",
+      "pageStart": 32,
+      "pageEnd": 38,
+      "section": "Guidare un allenamento",
+      "relations": []
+    },
+    {
+      "conceptId": "process-intervene",
+      "conceptType": "coachingProcess",
+      "name": "Intervieni",
+      "definition": "Introduce uno stimolo o un feedback coerente con il momento presente e la direzione desiderata.",
+      "pageStart": 32,
+      "pageEnd": 42,
+      "section": "Guidare un allenamento",
+      "relations": []
+    }
+  ]
+}

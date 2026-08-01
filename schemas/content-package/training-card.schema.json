@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://abcvolleystudio.example/schemas/content-package/training-card.schema.json",
+  "title": "TrainingCard",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cardId",
+    "title",
+    "description",
+    "proposalTypeTermId",
+    "abcPhaseTermId",
+    "objectives",
+    "organisation",
+    "execution",
+    "rules",
+    "constraints",
+    "timing",
+    "rotations",
+    "participants",
+    "roles",
+    "tagAssignments",
+    "mediaAssetIds",
+    "attributions",
+    "sourceDocumentId",
+    "sourceLocator",
+    "originalImportedValues",
+    "fieldReview",
+    "reviewStatus",
+    "currentRevisionId"
+  ],
+  "properties": {
+    "cardId": { "type": "string", "format": "uuid" },
+    "title": { "type": ["string", "null"] },
+    "description": { "type": ["string", "null"] },
+    "proposalTypeTermId": { "type": ["string", "null"] },
+    "abcPhaseTermId": { "type": ["string", "null"] },
+    "objectives": { "type": ["array", "null"], "items": { "type": "string" } },
+    "organisation": { "type": ["string", "null"] },
+    "execution": { "type": ["string", "null"] },
+    "rules": { "type": ["array", "null"], "items": { "type": "string" } },
+    "constraints": { "type": ["array", "null"], "items": { "type": "string" } },
+    "timing": { "type": ["object", "null"] },
+    "rotations": { "type": ["array", "null"] },
+    "participants": { "type": ["array", "null"] },
+    "roles": { "type": ["array", "null"] },
+    "tagAssignments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["assignmentId", "termId", "status", "origin"],
+        "properties": {
+          "assignmentId": { "type": "string" },
+          "termId": { "type": "string" },
+          "status": { "enum": ["proposed", "confirmed", "rejected"] },
+          "origin": { "enum": ["importRule", "manual", "methodologyMapping"] }
+        }
+      }
+    },
+    "mediaAssetIds": { "type": "array", "items": { "type": "string" } },
+    "attributions": { "type": "array", "minItems": 1 },
+    "sourceDocumentId": { "type": "string" },
+    "sourceLocator": {
+      "type": "object",
+      "required": ["kind", "sourceDocumentId", "sheetName", "cellRange"],
+      "properties": {
+        "kind": { "const": "workbook" },
+        "sourceDocumentId": { "type": "string" },
+        "sheetName": { "type": "string", "minLength": 1 },
+        "cellRange": { "type": "string", "pattern": "^[A-Z]+\\d+:[A-Z]+\\d+$" }
+      }
+    },
+    "originalImportedValues": { "type": "array" },
+    "fieldReview": { "type": "object" },
+    "reviewStatus": {
+      "enum": ["pending", "inReview", "approved", "needsReview", "rejected"]
+    },
+    "currentRevisionId": { "type": ["string", "null"] }
+  }
+}

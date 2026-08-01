@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#123534"/>
+  <circle cx="256" cy="256" r="164" fill="#b8d86f"/>
+  <path d="M256 92c50 32 83 81 91 137-44-6-83-25-115-57 2-30 10-57 24-80Z" fill="#f7f4eb"/>
+  <path d="M347 229c2 12 3 23 3 36 0 43-16 82-43 111-18-39-22-82-12-126 17-11 34-18 52-21Z" fill="#d65e38"/>
+  <path d="M307 376a163 163 0 0 1-178-12c31-30 70-49 113-54 27 18 49 40 65 66Z" fill="#f7f4eb"/>
+  <path d="M129 364a163 163 0 0 1-29-176c38 20 68 50 88 89-13 35-33 64-59 87Z" fill="#d65e38"/>
+  <path d="M100 188a163 163 0 0 1 156-96c-14 39-37 73-71 100-31 4-59 3-85-4Z" fill="#f7f4eb"/>
+  <circle cx="256" cy="256" r="58" fill="#123534"/>
+  <text x="256" y="276" text-anchor="middle" font-family="Arial, sans-serif" font-size="58" font-weight="700" fill="#f7f4eb">ABC</text>
+</svg>

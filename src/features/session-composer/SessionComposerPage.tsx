@@ -1,0 +1,230 @@
+import {
+  closestCenter,
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { Clock3, GripVertical, Plus, Trash2 } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { v4 as uuidv4 } from "uuid";
+import { useServices } from "../../app/services";
+import type { TrainingSession, TrainingSessionItem } from "../../domain/model";
+import { useTranslation } from "react-i18next";
+
+export function SessionComposerPage() {
+  const { t } = useTranslation();
+  const { user, unified } = useServices();
+  const queryClient = useQueryClient();
+  const [session, setSession] = useState<TrainingSession | null>(null);
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+  const { data: sessions = [] } = useQuery({
+    queryKey: ["sessions"],
+    queryFn: () => user.listSessions(),
+  });
+  const { data: cards = [] } = useQuery({
+    queryKey: ["cards", "session-picker"],
+    queryFn: () => unified.listCards(),
+  });
+
+  useEffect(() => {
+    if (session || !sessions.length) return;
+    setSession(sessions[0] ?? null);
+  }, [session, sessions]);
+
+  function ensureSession(): TrainingSession {
+    if (session) return structuredClone(session);
+    const now = new Date().toISOString();
+    return {
+      sessionId: uuidv4(),
+      title: t("session.newTitle"),
+      date: null,
+      notes: null,
+      items: [],
+      createdAt: now,
+      updatedAt: now,
+    };
+  }
+
+  async function persist(next: TrainingSession) {
+    next.updatedAt = new Date().toISOString();
+    setSession(next);
+    await user.saveSession(next);
+    await queryClient.invalidateQueries({ queryKey: ["sessions"] });
+  }
+
+  async function addCard(cardId: string) {
+    if (!cardId) return;
+    const next = ensureSession();
+    next.items.push({
+      itemId: uuidv4(),
+      cardId,
+      revisionId: null,
+      position: next.items.length,
+      durationMinutes: null,
+      note: null,
+    });
+    await persist(next);
+  }
+
+  async function onDragEnd(event: DragEndEvent) {
+    if (!session || !event.over || event.active.id === event.over.id) return;
+    const from = session.items.findIndex((item) => item.itemId === event.active.id);
+    const to = session.items.findIndex((item) => item.itemId === event.over?.id);
+    const next = structuredClone(session);
+    next.items = arrayMove(next.items, from, to).map((item, index) => ({
+      ...item,
+      position: index,
+    }));
+    await persist(next);
+  }
+
+  async function remove(itemId: string) {
+    if (!session) return;
+    const next = structuredClone(session);
+    next.items = next.items
+      .filter((item) => item.itemId !== itemId)
+      .map((item, index) => ({ ...item, position: index }));
+    await persist(next);
+  }
+
+  const totalMinutes =
+    session?.items.reduce((total, item) => total + (item.durationMinutes ?? 0), 0) ?? 0;
+
+  return (
+    <main className="page">
+      <header className="page-header">
+        <div>
+          <p className="eyebrow">{t("session.eyebrow")}</p>
+          <h1>{t("session.title")}</h1>
+          <p className="page-intro">{t("session.intro")}</p>
+        </div>
+        <div className="catalog-stat"><strong>{totalMinutes}</strong><span>{t("session.planned")}</span></div>
+      </header>
+      <div className="session-layout">
+        <section className="panel">
+          <div className="panel__header">
+            <div>
+              <p className="eyebrow">{t("session.cards")}</p>
+              <h2>{t("session.addFromCatalog")}</h2>
+            </div>
+          </div>
+          <div className="card-picker">
+            {cards.map((card) => (
+              <button key={card.cardId} type="button" onClick={() => addCard(card.cardId)}>
+                <span>{card.title ?? t("common.untitled")}</span><Plus size={17} />
+              </button>
+            ))}
+          </div>
+        </section>
+        <section className="panel session-canvas">
+          <div className="panel__header">
+            <div>
+              <p className="eyebrow">{t("session.timeline")}</p>
+              <input
+                className="title-input"
+                value={session?.title ?? t("session.newTitle")}
+                onChange={(event) => {
+                  const next = ensureSession();
+                  next.title = event.target.value;
+                  void persist(next);
+                }}
+                aria-label={t("session.titleLabel")}
+              />
+            </div>
+            <span className="meta-inline"><Clock3 size={16} /> {t("session.memory")}</span>
+          </div>
+          {!session?.items.length ? (
+            <div className="empty-state empty-state--compact">
+              <Plus size={28} /><h2>{t("session.emptyTitle")}</h2>
+              <p>{t("session.emptyText")}</p>
+            </div>
+          ) : (
+            <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+              <SortableContext
+                items={session.items.map((item) => item.itemId)}
+                strategy={verticalListSortingStrategy}
+              >
+                <ol className="session-timeline">
+                  {session.items.map((item, index) => (
+                    <SortableSessionItem
+                      key={item.itemId}
+                      item={item}
+                      index={index}
+                      cardTitle={cards.find((card) => card.cardId === item.cardId)?.title ?? t("common.untitled")}
+                      onRemove={() => remove(item.itemId)}
+                      onDuration={(duration) => {
+                        const next = structuredClone(session);
+                        const target = next.items.find((candidate) => candidate.itemId === item.itemId);
+                        if (target) target.durationMinutes = duration;
+                        void persist(next);
+                      }}
+                    />
+                  ))}
+                </ol>
+              </SortableContext>
+            </DndContext>
+          )}
+        </section>
+      </div>
+    </main>
+  );
+}
+
+function SortableSessionItem({
+  item,
+  index,
+  cardTitle,
+  onRemove,
+  onDuration,
+}: {
+  item: TrainingSessionItem;
+  index: number;
+  cardTitle: string;
+  onRemove: () => void;
+  onDuration: (value: number | null) => void;
+}) {
+  const { t } = useTranslation();
+  const { attributes, listeners, setNodeRef, transform, transition } = useSortable({
+    id: item.itemId,
+  });
+  return (
+    <li
+      ref={setNodeRef}
+      style={{ transform: CSS.Transform.toString(transform), transition }}
+      className="session-item"
+    >
+      <button type="button" className="drag-handle" {...attributes} {...listeners} aria-label={t("session.reorder")}>
+        <GripVertical size={18} />
+      </button>
+      <span className="session-item__number">{String(index + 1).padStart(2, "0")}</span>
+      <div className="session-item__body"><strong>{cardTitle}</strong><small>{t("release.short")}</small></div>
+      <label className="duration-input">
+        <span>{t("common.minutes")}</span>
+        <input
+          type="number"
+          min="0"
+          value={item.durationMinutes ?? ""}
+          onChange={(event) => onDuration(event.target.value ? Number(event.target.value) : null)}
+        />
+      </label>
+      <button type="button" className="icon-button" onClick={onRemove} aria-label={t("session.remove")}>
+        <Trash2 size={17} />
+      </button>
+    </li>
+  );
+}

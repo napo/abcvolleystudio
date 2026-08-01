@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "1.0.0",
+  "contentVersion": "0.2.0",
+  "generatedAt": "2026-08-01T00:00:00Z",
+  "workbookSourceDocumentId": "src-workbook-mazzanti-drills",
+  "methodologySourceDocumentId": "src-methodology-abc",
+  "expectedChecksums": {
+    "workbook": "8304f25490c4bfb64006b54f70f9ae885e6079d36ca94155e8fbd068334fa777",
+    "methodology": "5f6bdf0eba5c61a8117487de83c987ccd8056f310d0bc0872ac851cfa5173c76"
+  },
+  "sheetLayouts": [
+    { "sheetName": "DRILL uff.", "firstRow": 1, "lastRow": 53, "columnWidth": 16, "normalization": { "classification": [1, 0], "timingPattern": [1, 2], "totalTime": [1, 3], "legacyTarget": [1, 4], "legacyMethod": [1, 7], "title": [2, 0], "execution": [10, 0], "constraints": [10, 8] } },
+    { "sheetName": "SSG uff", "firstRow": 1, "lastRow": 53, "columnWidth": 16, "normalization": { "classification": [1, 0], "timingPattern": [1, 2], "totalTime": [1, 3], "legacyTarget": [1, 4], "legacyMethod": [1, 7], "title": [2, 0], "execution": [10, 0], "constraints": [10, 8] } },
+    { "sheetName": "GAME LIKE uff.", "firstRow": 1, "lastRow": 53, "columnWidth": 16, "normalization": { "classification": [1, 0], "timingPattern": [1, 2], "totalTime": [1, 3], "legacyTarget": [1, 4], "legacyMethod": [1, 7], "title": [2, 0], "execution": [10, 0], "constraints": [10, 8] } },
+    { "sheetName": "GIOCO uff.", "firstRow": 1, "lastRow": 53, "columnWidth": 16, "normalization": { "classification": [1, 0], "timingPattern": [1, 2], "totalTime": [1, 3], "legacyTarget": [1, 4], "legacyMethod": [1, 7], "title": [2, 0], "execution": [10, 0], "constraints": [10, 8] } },
+    { "sheetName": "GAME LIKE", "firstRow": 1, "lastRow": 53, "columnWidth": 16, "normalization": { "classification": [1, 0], "legacyMethod": [1, 5], "title": [2, 0], "timingPattern": [2, 15], "totalTime": [4, 15], "execution": [10, 0], "constraints": [10, 6] } },
+    { "sheetName": "GAME LIKE 2", "firstRow": 1, "lastRow": 53, "columnWidth": 12, "normalization": { "title": [2, 0], "classification": [5, 0], "legacyTarget": [5, 3], "execution": [8, 0] } },
+    { "sheetName": "GIOCO", "firstRow": 1, "lastRow": 53, "columnWidth": 12, "normalization": { "title": [2, 0], "classification": [5, 0], "legacyTarget": [5, 3], "execution": [8, 0] } },
+    { "sheetName": "B&R", "firstRow": 1, "lastRow": 53, "columnWidth": 12, "normalization": { "title": [2, 0], "classification": [5, 0], "legacyTarget": [5, 3], "execution": [8, 0] } },
+    { "sheetName": "differential learning", "firstRow": 1, "lastRow": 53, "columnWidth": 12, "normalization": { "title": [2, 0], "classification": [5, 0], "legacyTarget": [5, 3], "execution": [8, 0] } }
+  ],
+  "expectedCardCount": 261,
+  "expectedCardsPerSheet": {
+    "DRILL uff.": 57,
+    "SSG uff": 13,
+    "GAME LIKE uff.": 12,
+    "GIOCO uff.": 4,
+    "GAME LIKE": 4,
+    "GAME LIKE 2": 39,
+    "GIOCO": 60,
+    "B&R": 44,
+    "differential learning": 28
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://abcvolleystudio.example/schemas/user-backup/user-content.schema.json",
+  "title": "ABC Volley Studio user content backup",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "exportedAt", "cards", "revisions", "sessions", "activeRevisionIds"],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "exportedAt": { "type": "string", "format": "date-time" },
+    "cards": { "type": "array" },
+    "revisions": { "type": "array" },
+    "sessions": { "type": "array" },
+    "activeRevisionIds": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "format": "uuid" }
+    }
+  }
+}
