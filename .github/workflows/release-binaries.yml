@@ -81,7 +81,7 @@ jobs:
       - name: Build private knowledge package
         run: python -m tools.content_pipeline.src.abc_content_pipeline build --skip-libreoffice
 
-      - run: npm run content:validate -- --package "$ABC_CONTENT_PACKAGE_DIR/0.2.0"
+      - run: npm run content:validate -- --package "${{ env.ABC_CONTENT_PACKAGE_DIR }}/0.2.0"
 
       - name: Build Tauri installers
         run: npm run tauri -- build --bundles ${{ matrix.bundles }}
