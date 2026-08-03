@@ -78,8 +78,16 @@ jobs:
       - name: Verify Python environment
         run: python -m pip check
 
-      - name: Build private knowledge package
-        run: python -m tools.content_pipeline.src.abc_content_pipeline build --skip-libreoffice
+      - name: Download private knowledge package
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: >
+          python .github/scripts/download_content_package.py
+          --repo ${{ github.repository }}
+          --tag content-0.2.0
+          --asset content-package-0.2.0.zip
+          --dest "${{ env.ABC_CONTENT_PACKAGE_DIR }}"
+          --version 0.2.0
 
       - run: npm run content:validate -- --package "${{ env.ABC_CONTENT_PACKAGE_DIR }}/0.2.0"
 
