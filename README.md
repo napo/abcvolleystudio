@@ -101,6 +101,27 @@ to a ZIP whose root contains `0.2.0/manifest.json`. The workflow verifies
 the archive before injecting it, so the original PDF and workbook are never
 needed by the Windows runner or included in the installer.
 
+## macOS installer
+
+The `.dmg` published by `.github/workflows/release-binaries.yml` is only
+ad-hoc signed (`APPLE_SIGNING_IDENTITY: -`), since the project has no paid
+Apple Developer ID certificate. macOS marks any file downloaded from a
+browser with a `com.apple.quarantine` attribute, and Gatekeeper refuses to
+run an ad-hoc-signed app under quarantine, reporting it as **"is damaged and
+can't be opened"** instead of the older, bypassable "unidentified developer"
+warning.
+
+After installing the app in `/Applications`, clear the quarantine attribute
+once per downloaded version:
+
+```bash
+xattr -cr "/Applications/ABC Volley Studio.app"
+```
+
+Then open the app normally. This step is required again after every new
+version download. The only way to remove it entirely is enrolling in the
+paid Apple Developer Program and notarizing the build.
+
 ## Credits
 
 - **Methodology and original content:** Davide Mazzanti
