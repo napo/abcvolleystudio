@@ -104,10 +104,17 @@ jobs:
 
       - name: Verify macOS code signature
         if: matrix.name == 'macos'
+        # Tauri removes the intermediate .app from bundle/macos once it has
+        # been copied into the .dmg, so verification has to happen against
+        # the copy inside the mounted disk image instead.
         run: |
-          APP_PATH=$(find src-tauri/target/release/bundle/macos -maxdepth 1 -name "*.app")
+          DMG_PATH=$(find src-tauri/target/release/bundle/dmg -maxdepth 1 -name "*.dmg")
+          MOUNT_POINT=$(mktemp -d)
+          hdiutil attach "$DMG_PATH" -mountpoint "$MOUNT_POINT" -nobrowse -quiet
+          APP_PATH=$(find "$MOUNT_POINT" -maxdepth 1 -name "*.app")
           codesign --verify --deep --strict --verbose=2 "$APP_PATH"
           spctl -a -vvv --type execute "$APP_PATH" || true
+          hdiutil detach "$MOUNT_POINT" -quiet
 
       - uses: actions/upload-artifact@v4
         with:
