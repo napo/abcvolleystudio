@@ -84,7 +84,22 @@ jobs:
       - run: npm run content:validate -- --package "${{ env.ABC_CONTENT_PACKAGE_DIR }}/0.2.0"
 
       - name: Build Tauri installers
+        # Unsigned .app bundles get flagged by Gatekeeper as "damaged" (not
+        # just "unidentified developer") once macOS applies the
+        # com.apple.quarantine attribute on download. APPLE_SIGNING_IDENTITY=-
+        # makes Tauri's bundler ad-hoc sign the .app *before* wrapping it in
+        # the .dmg (no Apple Developer account needed), which downgrades the
+        # error to the bypassable "unidentified developer" warning.
+        env:
+          APPLE_SIGNING_IDENTITY: ${{ matrix.name == 'macos' && '-' || '' }}
         run: npm run tauri -- build --bundles ${{ matrix.bundles }}
+
+      - name: Verify macOS code signature
+        if: matrix.name == 'macos'
+        run: |
+          APP_PATH=$(find src-tauri/target/release/bundle/macos -maxdepth 1 -name "*.app")
+          codesign --verify --deep --strict --verbose=2 "$APP_PATH"
+          spctl -a -vvv --type execute "$APP_PATH" || true
 
       - uses: actions/upload-artifact@v4
         with:
