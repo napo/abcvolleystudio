@@ -3,6 +3,7 @@ import {
   ArrowUpToLine,
   Copy,
   ImagePlus,
+  LayoutTemplate,
   MousePointer2,
   Pencil,
   Save,
@@ -16,6 +17,8 @@ import { useTranslation } from "react-i18next";
 import { useServices } from "../../app/services";
 import type { AuthoredDiagram, AuthoringWidget, AuthoringWidgetKind, TrainingCard } from "../../domain/model";
 import { DiagramWidgetShape } from "./AuthoredDiagramView";
+import { TEMPLATES, type DiagramTemplate } from "./templates";
+import { downscaleImage } from "./imageUtils";
 
 type EditorMode = "select" | "draw";
 
@@ -54,7 +57,18 @@ export function AuthoringPage() {
   const [duration, setDuration] = useState("");
   const [saving, setSaving] = useState(false);
   const [existingCard, setExistingCard] = useState<TrainingCard | null>(null);
+  const [isTemplateMenuOpen, setIsTemplateMenuOpen] = useState(false);
+  const templateMenuRef = useRef<HTMLDivElement>(null);
   const selected = diagram.widgets.find((widget) => widget.widgetId === selectedId) ?? null;
+
+  useEffect(() => {
+    if (!isTemplateMenuOpen) return;
+    function onPointerDown(event: PointerEvent) {
+      if (!templateMenuRef.current?.contains(event.target as Node)) setIsTemplateMenuOpen(false);
+    }
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [isTemplateMenuOpen]);
 
   useEffect(() => {
     if (!cardId) return;
@@ -188,11 +202,35 @@ export function AuthoringPage() {
 
   function handleImage(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => addWidget("image", typeof reader.result === "string" ? reader.result : null);
-    reader.readAsDataURL(file);
     event.target.value = "";
+    if (!file) return;
+    void downscaleImage(file).then((dataUrl) => addWidget("image", dataUrl));
+  }
+
+  function applyTemplate(template: DiagramTemplate) {
+    if (!window.confirm(t("authoring.templates.confirmReplace"))) return;
+    const cloned = structuredClone(template.diagram);
+    cloned.widgets = cloned.widgets.map((widget) => ({ ...widget, widgetId: uuidv4() }));
+    setDiagram(cloned);
+    setSelectedId(cloned.widgets[0]?.widgetId ?? null);
+    setMode("select");
+    setIsTemplateMenuOpen(false);
+  }
+
+  function handleBackgroundImage(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    void downscaleImage(file).then((dataUrl) => {
+      const background = createWidget("image", 0, 0);
+      background.width = diagram.width;
+      background.height = diagram.height;
+      background.imageDataUrl = dataUrl;
+      background.label = file.name;
+      setDiagram((current) => ({ ...current, widgets: [background, ...current.widgets] }));
+      setSelectedId(background.widgetId);
+      setIsTemplateMenuOpen(false);
+    });
   }
 
   async function saveCard() {
@@ -292,6 +330,32 @@ export function AuthoringPage() {
         <section className={`authoring-canvas-panel panel ${mode === "draw" ? "is-drawing" : ""}`}>
           <div className="canvas-toolbar">
             <span>{t("authoring.canvas")}</span>
+            <div className="template-menu" ref={templateMenuRef}>
+              <button type="button" className="button" onClick={() => setIsTemplateMenuOpen((open) => !open)}>
+                <LayoutTemplate size={16} /> {t("authoring.templates.button")}
+              </button>
+              {isTemplateMenuOpen && (
+                <div className="template-menu-panel" role="menu">
+                  <p className="template-menu-heading">{t("authoring.templates.presetsHeading")}</p>
+                  {TEMPLATES.map((template) => (
+                    <button
+                      key={template.id}
+                      type="button"
+                      role="menuitem"
+                      className="template-menu-item"
+                      onClick={() => applyTemplate(template)}
+                    >
+                      {t(`authoring.templates.items.${template.id}.name`)}
+                    </button>
+                  ))}
+                  <hr />
+                  <label className="template-menu-item" role="menuitem" tabIndex={0}>
+                    <ImagePlus size={16} /> {t("authoring.templates.importBackground")}
+                    <input type="file" accept="image/png,image/jpeg,image/webp" onChange={handleBackgroundImage} />
+                  </label>
+                </div>
+              )}
+            </div>
             <label>{t("authoring.background")} <input type="color" value={diagram.backgroundColor} onChange={(event) => setDiagram((current) => ({ ...current, backgroundColor: event.target.value }))} /></label>
           </div>
           <svg

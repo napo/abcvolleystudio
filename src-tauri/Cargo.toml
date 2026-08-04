@@ -1,6 +1,6 @@
 [package]
 name = "abc-volley-studio"
-version = "0.5.1"
+version = "0.5.2"
 description = "Offline knowledge base for volleyball training cards"
 authors = ["Maurizio Napolitano"]
 edition = "2021"
