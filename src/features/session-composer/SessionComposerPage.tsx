@@ -15,7 +15,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Archive, Clock3, Eye, FileDown, GripVertical, Plus, Trash2 } from "lucide-react";
+import { Archive, Clock3, Eye, FileDown, GripVertical, Plus, Search, Trash2, X } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -25,15 +25,19 @@ import type { TrainingCardSummary, TrainingSession, TrainingSessionItem } from "
 import { contentAssetUrl } from "../../infrastructure/content-package/loadContentPackage";
 import { AssetImage } from "../shared/AssetImage";
 import { useTranslation } from "react-i18next";
+import { resolveLanguage } from "../../i18n";
+import { cardHasMethodologyConcept } from "../methodology/methodologyCardLinks";
 
 export function SessionComposerPage() {
   const { t, i18n } = useTranslation();
-  const language = i18n.resolvedLanguage === "en" ? "en" : "it";
+  const language = resolveLanguage(i18n.resolvedLanguage);
   const { bundled, user, unified } = useServices();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [session, setSession] = useState<TrainingSession | null>(null);
   const [exporting, setExporting] = useState(false);
+  const [pickerSearch, setPickerSearch] = useState("");
+  const [pickerTypeId, setPickerTypeId] = useState("");
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -46,6 +50,24 @@ export function SessionComposerPage() {
     queryKey: ["cards", "session-picker"],
     queryFn: () => unified.listCards(),
   });
+  const { data: pickerCards = [] } = useQuery({
+    queryKey: ["cards", "session-picker", pickerSearch],
+    queryFn: () => unified.listCards({ search: pickerSearch }),
+  });
+  const { data: taxonomy } = useQuery({
+    queryKey: ["taxonomy"],
+    queryFn: () => bundled.getTaxonomy(),
+  });
+  const { data: concepts = [] } = useQuery({
+    queryKey: ["methodology"],
+    queryFn: () => bundled.getMethodologyConcepts(),
+  });
+  const typeTerms = (taxonomy?.terms ?? []).filter(
+    (term) => concepts.some((concept) => concept.conceptId === term.termId) && cards.some((card) => cardHasMethodologyConcept(card, term.termId)),
+  );
+  const visiblePickerCards = pickerTypeId
+    ? pickerCards.filter((card) => cardHasMethodologyConcept(card, pickerTypeId))
+    : pickerCards;
 
   useEffect(() => {
     if (session || !sessions.length) return;
@@ -198,8 +220,34 @@ export function SessionComposerPage() {
               <h2>{t("session.addFromCatalog")}</h2>
             </div>
           </div>
+          <div className="session-picker-toolbar">
+            <label className="search-field">
+              <Search size={17} />
+              <span className="sr-only">{t("catalog.searchLabel")}</span>
+              <input
+                value={pickerSearch}
+                onChange={(event) => setPickerSearch(event.target.value)}
+                placeholder={t("catalog.searchPlaceholder")}
+              />
+              {pickerSearch && (
+                <button type="button" onClick={() => setPickerSearch("")} aria-label={t("catalog.clearSearch")}>
+                  <X size={15} />
+                </button>
+              )}
+            </label>
+            <div className="toolbar-select">
+              <select value={pickerTypeId} onChange={(event) => setPickerTypeId(event.target.value)} aria-label={t("catalog.typeFilter")}>
+                <option value="">{t("catalog.allTypes")}</option>
+                {typeTerms.map((term) => (
+                  <option key={term.termId} value={term.termId}>
+                    {term.label[language] ?? term.label.it}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
           <div className="card-picker">
-            {cards.map((card) => (
+            {visiblePickerCards.map((card) => (
               <button key={card.cardId} type="button" onClick={() => addCard(card.cardId)} aria-label={t("session.addCard", { title: card.title ?? t("common.untitled") })}>
                 <AssetImage assetId={card.thumbnailAssetId} alt="" />
                 <span>{card.title ?? t("common.untitled")}</span><Plus size={17} />

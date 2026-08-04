@@ -1,19 +1,19 @@
-import { Filter, Grid2X2, List, Search, SlidersHorizontal, X } from "lucide-react";
+import { Grid2X2, List, Search, SlidersHorizontal, X } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useServices } from "../../app/services";
 import type { ReviewStatus } from "../../domain/model";
 import { TrainingCardTile } from "./TrainingCardTile";
 import { useTranslation } from "react-i18next";
+import { resolveLanguage } from "../../i18n";
 import { cardHasMethodologyConcept } from "../methodology/methodologyCardLinks";
 
 export function CatalogPage() {
   const { t, i18n } = useTranslation();
-  const language = i18n.resolvedLanguage === "en" ? "en" : "it";
+  const language = resolveLanguage(i18n.resolvedLanguage);
   const { bundled, unified } = useServices();
   const [search, setSearch] = useState("");
   const [view, setView] = useState<"grid" | "list">("grid");
-  const [proposal, setProposal] = useState("");
   const [status, setStatus] = useState<ReviewStatus | "">("");
   const [methodologyConceptId, setMethodologyConceptId] = useState("");
   const [sort, setSort] = useState<"titleAsc" | "titleDesc" | "source">("titleAsc");
@@ -26,11 +26,10 @@ export function CatalogPage() {
     queryFn: () => bundled.getMethodologyConcepts(),
   });
   const { data: cards = [], isLoading } = useQuery({
-    queryKey: ["cards", search, proposal, status, sort],
+    queryKey: ["cards", search, status, sort],
     queryFn: () =>
       unified.listCards({
         search,
-        proposalTypeTermIds: proposal ? [proposal] : undefined,
         reviewStatuses: status ? [status] : undefined,
         sort,
       }),
@@ -39,12 +38,9 @@ export function CatalogPage() {
     () => new Map((taxonomy?.terms ?? []).map((term) => [term.termId, term])),
     [taxonomy],
   );
-  const proposalTerms = (taxonomy?.terms ?? []).filter(
-    (term) => term.taxonomyId === "proposal-type",
-  );
   const visibleCards = methodologyConceptId ? cards.filter((card) => cardHasMethodologyConcept(card, methodologyConceptId)) : cards;
   const methodologyTerms = (taxonomy?.terms ?? []).filter((term) => concepts.some((concept) => concept.conceptId === term.termId) && cards.some((card) => cardHasMethodologyConcept(card, term.termId)));
-  const hasFilters = Boolean(search || proposal || status || methodologyConceptId);
+  const hasFilters = Boolean(search || status || methodologyConceptId);
 
   return (
     <main className="page page--catalog">
@@ -76,21 +72,10 @@ export function CatalogPage() {
           )}
         </label>
         <div className="toolbar-select">
-          <Filter size={17} />
-          <select value={proposal} onChange={(event) => setProposal(event.target.value)}>
-            <option value="">{t("catalog.allTypes")}</option>
-            {proposalTerms.map((term) => (
-              <option key={term.termId} value={term.termId}>
-                {term.label[language] ?? term.label.it}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="toolbar-select">
           <BookFilterIcon />
-          <select value={methodologyConceptId} onChange={(event) => setMethodologyConceptId(event.target.value)} aria-label={t("catalog.methodologyFilter")}>
-            <option value="">{t("catalog.allMethodology")}</option>
-            {methodologyTerms.map((term) => <option key={term.termId} value={term.termId}>{term.label[language] ?? term.label.it} · {t("methodology.page")} {term.sourceLocator?.pageStart}</option>)}
+          <select value={methodologyConceptId} onChange={(event) => setMethodologyConceptId(event.target.value)} aria-label={t("catalog.typeFilter")}>
+            <option value="">{t("catalog.allTypes")}</option>
+            {methodologyTerms.map((term) => <option key={term.termId} value={term.termId}>{term.label[language] ?? term.label.it}</option>)}
           </select>
         </div>
         <div className="toolbar-select">
@@ -100,7 +85,6 @@ export function CatalogPage() {
             onChange={(event) => setStatus(event.target.value as ReviewStatus | "")}
           >
             <option value="">{t("catalog.allStatuses")}</option>
-            <option value="pending">{t("reviewStatus.pending")}</option>
             <option value="approved">{t("reviewStatus.approved")}</option>
             <option value="needsReview">{t("reviewStatus.needsReview")}</option>
           </select>
@@ -142,7 +126,6 @@ export function CatalogPage() {
             type="button"
             onClick={() => {
               setSearch("");
-              setProposal("");
               setStatus("");
               setMethodologyConceptId("");
             }}

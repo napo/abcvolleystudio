@@ -5,6 +5,7 @@ import { AssetImage } from "../shared/AssetImage";
 import { ReviewBadge } from "../shared/ReviewBadge";
 import { TagChip } from "../shared/TagChip";
 import { useTranslation } from "react-i18next";
+import { resolveLanguage } from "../../i18n";
 import { AuthoredDiagramView } from "../authoring/AuthoredDiagramView";
 
 export function TrainingCardTile({
@@ -17,7 +18,7 @@ export function TrainingCardTile({
   view: "grid" | "list";
 }) {
   const { t, i18n } = useTranslation();
-  const language = i18n.resolvedLanguage === "en" ? "en" : "it";
+  const language = resolveLanguage(i18n.resolvedLanguage);
   const visibleTags = card.tagAssignments.filter((tag) => tag.status !== "rejected").slice(0, 3);
   return (
     <article className={`card-tile card-tile--${view}`}>

@@ -45,6 +45,9 @@ Full catalog vertical slice:
 - review, training-session composition, searchable archive, usage/co-occurrence statistics, interactive theory-to-exercise map, backup, single-card PDF export and one-page-per-card session PDF export
 - visual authoring with editable volleyball courts, players, equipment, paths, annotations, freehand drawing and imported images
 - private-source Python pipeline with deterministic IDs and package validation
+- Italian, English and Chinese interface, with an in-app About panel (Settings) showing the application version, authors and licence
+
+See [CHANGELOG.md](CHANGELOG.md) for release notes.
 
 The complete content artifact is generated in `.content-cache/` and is not
 committed. User cards, revisions and archived sessions persist locally through
@@ -81,10 +84,11 @@ cargo check --manifest-path src-tauri/Cargo.toml
 
 ## Languages
 
-The interface is available in Italian and English. The selected language is
-stored locally. Source-derived card text remains in its reviewed source
-language; methodology concepts and all application controls have curated
-English translations. Raw imported values are never translated or rewritten.
+The interface is available in Italian, English and Chinese. The selected
+language is stored locally. Source-derived card text remains in its reviewed
+source language; methodology concepts and all application controls have
+curated English and Chinese translations. Raw imported values are never
+translated or rewritten.
 
 During normalization, public occurrences of the legacy team name `Trento` are
 rewritten as `NOI`. Phrases in which it is the grammatical subject require an

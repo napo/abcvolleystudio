@@ -6,10 +6,12 @@ import { useServices } from "../../app/services";
 import { SessionFilters } from "../session-archive/SessionFilters";
 import { buildExercisePairs, buildExerciseUsage, emptySessionFilters, filterArchivedSessions, type ExercisePair } from "../session-archive/sessionAnalytics";
 import { cardHasMethodologyConcept, methodologyLinksForCard } from "../methodology/methodologyCardLinks";
-import { methodologyEnglish } from "../../i18n/methodology.en";
+import { resolveLanguage } from "../../i18n";
+import { localizedConceptName } from "../../i18n/methodologyConcepts";
 
 export function StatisticsPage() {
   const { t, i18n } = useTranslation();
+  const language = resolveLanguage(i18n.resolvedLanguage);
   const { user, unified, bundled } = useServices();
   const [filters, setFilters] = useState(emptySessionFilters);
   const [methodologyConceptId, setMethodologyConceptId] = useState("");
@@ -25,19 +27,19 @@ export function StatisticsPage() {
   const titles = useMemo(() => new Map(cards.map((card) => [card.cardId, card.title ?? t("common.untitled")])), [cards, t]);
   const cardById = useMemo(() => new Map(cards.map((card) => [card.cardId, card])), [cards]);
   const maxCount = Math.max(...usage.map((entry) => entry.count), 1);
-  const locale = i18n.resolvedLanguage === "en" ? "en-GB" : "it-IT";
+  const locale = language === "zh" ? "zh-CN" : language === "en" ? "en-GB" : "it-IT";
   return (
     <main className="page statistics-page">
       <header className="page-header"><div><p className="eyebrow">{t("statistics.eyebrow")}</p><h1>{t("statistics.title")}</h1><p className="page-intro">{t("statistics.intro")}</p></div><div className="catalog-stat"><strong>{visible.length}</strong><span>{t("statistics.sessions")}</span></div></header>
       <SessionFilters sessions={archived} filters={filters} onChange={setFilters} />
-      <label className="statistics-methodology-filter panel"><span>{t("statistics.bookFilter")}</span><select value={methodologyConceptId} onChange={(event) => setMethodologyConceptId(event.target.value)}><option value="">{t("catalog.allMethodology")}</option>{concepts.filter((concept) => cards.some((card) => cardHasMethodologyConcept(card, concept.conceptId))).map((concept) => <option key={concept.conceptId} value={concept.conceptId}>{i18n.resolvedLanguage === "en" ? methodologyEnglish[concept.conceptId]?.name ?? concept.name : concept.name} · {t("methodology.page")} {concept.sourceLocator.pageStart}</option>)}</select></label>
+      <label className="statistics-methodology-filter panel"><span>{t("statistics.bookFilter")}</span><select value={methodologyConceptId} onChange={(event) => setMethodologyConceptId(event.target.value)}><option value="">{t("catalog.allMethodology")}</option>{concepts.filter((concept) => cards.some((card) => cardHasMethodologyConcept(card, concept.conceptId))).map((concept) => <option key={concept.conceptId} value={concept.conceptId}>{localizedConceptName(concept.conceptId, language, concept.name)}</option>)}</select></label>
       {!visible.length ? <div className="empty-state"><BarChart3 size={30} /><h2>{t("statistics.emptyTitle")}</h2><p>{t("statistics.emptyText")}</p></div> : (
         <div className="statistics-grid">
           <section className="panel usage-panel"><div className="panel__header"><div><p className="eyebrow">{t("statistics.frequency")}</p><h2>{t("statistics.mostUsed")}</h2></div><BarChart3 size={22} /></div>
             <div className="horizontal-bars">{usage.slice(0, 15).map((entry) => {
               const card = cardById.get(entry.cardId);
               const references = card ? methodologyLinksForCard(card, concepts) : [];
-              return <div className="horizontal-bar" key={entry.cardId}><div><strong>{titles.get(entry.cardId) ?? t("common.untitled")}</strong><small>{formatDay(entry.firstUsedAt, locale)} – {formatDay(entry.lastUsedAt, locale)}</small>{references.length > 0 && <small className="horizontal-bar__theory">{references.map(({ concept }) => `${i18n.resolvedLanguage === "en" ? methodologyEnglish[concept.conceptId]?.name ?? concept.name : concept.name} (${t("methodology.page")} ${concept.sourceLocator.pageStart})`).join(" · ")}</small>}</div><div className="horizontal-bar__track"><span style={{ width: `${entry.count / maxCount * 100}%` }} /></div><b>{entry.count}</b></div>;
+              return <div className="horizontal-bar" key={entry.cardId}><div><strong>{titles.get(entry.cardId) ?? t("common.untitled")}</strong><small>{formatDay(entry.firstUsedAt, locale)} – {formatDay(entry.lastUsedAt, locale)}</small>{references.length > 0 && <small className="horizontal-bar__theory">{references.map(({ concept }) => localizedConceptName(concept.conceptId, language, concept.name)).join(" · ")}</small>}</div><div className="horizontal-bar__track"><span style={{ width: `${entry.count / maxCount * 100}%` }} /></div><b>{entry.count}</b></div>;
             })}</div>
           </section>
           <section className="panel chord-panel"><div className="panel__header"><div><p className="eyebrow">{t("statistics.cooccurrence")}</p><h2>{t("statistics.together")}</h2></div><Network size={22} /></div><ChordDiagram pairs={pairs} titles={titles} emptyLabel={t("statistics.noPairs")} /></section>

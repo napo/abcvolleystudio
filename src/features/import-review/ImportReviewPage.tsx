@@ -17,6 +17,7 @@ import { AssetImage } from "../shared/AssetImage";
 import { ReviewBadge } from "../shared/ReviewBadge";
 import { TagChip } from "../shared/TagChip";
 import { useTranslation } from "react-i18next";
+import { resolveLanguage } from "../../i18n";
 import { AuthoredDiagramView } from "../authoring/AuthoredDiagramView";
 
 interface ReviewForm {
@@ -29,7 +30,7 @@ interface ReviewForm {
 
 export function ImportReviewPage() {
   const { t, i18n } = useTranslation();
-  const language = i18n.resolvedLanguage === "en" ? "en" : "it";
+  const language = resolveLanguage(i18n.resolvedLanguage);
   const { cardId } = useParams();
   const navigate = useNavigate();
   const { bundled, unified, user } = useServices();

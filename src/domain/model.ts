@@ -1,6 +1,6 @@
 export type EntityId = string;
 export type FieldState = "known" | "unknown" | "notApplicable";
-export type ReviewStatus = "pending" | "inReview" | "approved" | "needsReview" | "rejected";
+export type ReviewStatus = "inReview" | "approved" | "needsReview" | "rejected";
 export type TagAssignmentStatus = "proposed" | "confirmed" | "rejected";
 export type ContentOrigin = "bundled" | "user" | "userRevision";
 

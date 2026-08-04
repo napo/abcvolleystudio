@@ -94,7 +94,7 @@ function makeCard(cardId: string, title: string): TrainingCard {
     },
     originalImportedValues: [],
     fieldReview: {},
-    reviewStatus: "pending",
+    reviewStatus: "approved",
     currentRevisionId: null,
   };
 }

@@ -36,7 +36,7 @@ function SessionPdfDocument({
   session: TrainingSession;
   entries: SessionPdfEntry[];
   contentVersion: string;
-  language: "it" | "en";
+  language: "it" | "en" | "zh";
 }) {
   const labels = pdfLabels[language];
   const totalMinutes = entries.reduce((total, entry) => total + (entry.durationMinutes ?? 0), 0);
@@ -100,7 +100,7 @@ export async function exportSessionPdf(
   session: TrainingSession,
   entries: SessionPdfEntry[],
   contentVersion: string,
-  language: "it" | "en" = "it",
+  language: "it" | "en" | "zh" = "it",
 ) {
   if (!entries.length) return;
   const blob = await pdf(
@@ -127,6 +127,7 @@ export async function exportSessionPdf(
 const pdfLabels = {
   it: { trainingSession: "Allenamento", card: "scheda", untitled: "Scheda senza titolo", durationMissing: "Durata da assegnare", minutes: "min", imageMissing: "Diagramma non disponibile", note: "Nota", objectives: "Obiettivi", organisation: "Organizzazione", execution: "Svolgimento", rules: "Regole", constraints: "Vincoli", sourceTiming: "Tempi originali e rotazioni", missing: "Dato non disponibile — richiede revisione", source: "Fonte", catalog: "Catalogo", total: "Totale allenamento", createdInApp: "Creata nell’app", coach: "Allenatore", participants: "Partecipanti", roles: ["P", "C", "O", "L", "Lib"] },
   en: { trainingSession: "Training session", card: "card", untitled: "Untitled card", durationMissing: "Duration not assigned", minutes: "min", imageMissing: "Diagram unavailable", note: "Note", objectives: "Objectives", organisation: "Organisation", execution: "Execution", rules: "Rules", constraints: "Constraints", sourceTiming: "Original timing and rotations", missing: "Data unavailable — review required", source: "Source", catalog: "Catalog", total: "Training total", createdInApp: "Created in the app", coach: "Coach", participants: "Participants", roles: ["S", "MB", "O", "OH", "L"] },
+  zh: { trainingSession: "训练课程", card: "卡片", untitled: "无标题卡片", durationMissing: "时长待分配", minutes: "分钟", imageMissing: "示意图不可用", note: "备注", objectives: "目标", organisation: "组织方式", execution: "执行方式", rules: "规则", constraints: "限制", sourceTiming: "原始时间与轮转", missing: "数据不可用 — 需要审核", source: "来源", catalog: "目录", total: "训练总时长", createdInApp: "在应用中创建", coach: "教练", participants: "参与人数", roles: ["二传", "副攻", "接应", "主攻", "自由人"] },
 } as const;
 
 function sessionMeta(session: TrainingSession, labels: { coach: string; participants: string; roles: readonly string[] }) {

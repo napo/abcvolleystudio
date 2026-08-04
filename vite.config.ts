@@ -6,6 +6,7 @@ import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 
 const CONTENT_VERSION = "0.2.0";
+const APP_VERSION = (JSON.parse(fs.readFileSync(path.resolve(process.cwd(), "package.json"), "utf-8")) as { version: string }).version;
 
 function contentPackagePlugin(contentRoot: string): Plugin {
   const packageRoot = path.resolve(contentRoot, CONTENT_VERSION);
@@ -97,6 +98,7 @@ export default defineConfig(({ mode }) => {
     ],
     define: {
       __ABC_CONTENT_VERSION__: JSON.stringify(CONTENT_VERSION),
+      __ABC_APP_VERSION__: JSON.stringify(APP_VERSION),
     },
     server: {
       watch: {

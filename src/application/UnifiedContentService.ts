@@ -1,3 +1,4 @@
+import { compareCardTitles, matchesCardQuery, normalizeSearchText } from "../domain/cardQuery";
 import type {
   CardQuery,
   ResolvedCard,
@@ -25,9 +26,12 @@ export class UnifiedContentService {
         return revision ? toSummary(revision.snapshot) : summary;
       }),
     );
-    const userSummaries = userCards.map(toSummary);
+    const normalizedSearch = normalizeSearchText(query.search ?? "");
+    const userSummaries = userCards
+      .filter((card) => matchesCardQuery(card, query, normalizedSearch))
+      .map(toSummary);
     return [...resolvedBundled, ...userSummaries].sort((left, right) =>
-      (left.title ?? "").localeCompare(right.title ?? "", "it", { sensitivity: "base" }),
+      compareCardTitles(left.title, right.title),
     );
   }
 

@@ -5,7 +5,8 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useServices } from "../../app/services";
 import type { MethodologyConcept, TrainingCardSummary } from "../../domain/model";
-import { methodologyEnglish } from "../../i18n/methodology.en";
+import { resolveLanguage, type SupportedLanguage } from "../../i18n";
+import { localizedConceptName } from "../../i18n/methodologyConcepts";
 import { methodologyLinksForCard } from "../methodology/methodologyCardLinks";
 
 interface DiagramLink {
@@ -21,7 +22,7 @@ export function TheoryExercisesPage() {
   const [search, setSearch] = useState("");
   const selectedConceptId = params.get("concept");
   const selectedCardId = params.get("card");
-  const english = i18n.resolvedLanguage === "en";
+  const language = resolveLanguage(i18n.resolvedLanguage);
   const { data: concepts = [] } = useQuery({ queryKey: ["methodology"], queryFn: () => bundled.getMethodologyConcepts() });
   const { data: cards = [] } = useQuery({ queryKey: ["cards", "theory-exercises"], queryFn: () => unified.listCards({ sort: "titleAsc" }) });
   const links = useMemo(() => cards.flatMap((card) => methodologyLinksForCard(card, concepts).map(({ concept, status }) => ({ conceptId: concept.conceptId, cardId: card.cardId, status }))), [cards, concepts]);
@@ -55,7 +56,7 @@ export function TheoryExercisesPage() {
       <section className="theory-map-layout">
         <div className="theory-side-list panel">
           <div className="panel__header"><div><p className="eyebrow">{t("theoryExercises.book")}</p><h2>{t("theoryExercises.theory")}</h2></div><BookOpen /></div>
-          {diagramConcepts.map((concept) => <ConceptButton key={concept.conceptId} concept={concept} selected={concept.conceptId === selectedConceptId} english={english} onClick={() => selectConcept(concept.conceptId)} />)}
+          {diagramConcepts.map((concept) => <ConceptButton key={concept.conceptId} concept={concept} selected={concept.conceptId === selectedConceptId} language={language} onClick={() => selectConcept(concept.conceptId)} />)}
         </div>
         <BipartiteChordDiagram concepts={diagramConcepts} cards={diagramCards} links={diagramLinks} selectedConceptId={selectedConceptId} selectedCardId={selectedCardId} onConcept={selectConcept} onCard={selectCard} />
         <div className="exercise-side-list panel">
@@ -69,10 +70,8 @@ export function TheoryExercisesPage() {
   );
 }
 
-function ConceptButton({ concept, selected, english, onClick }: { concept: MethodologyConcept; selected: boolean; english: boolean; onClick: () => void }) {
-  const { t } = useTranslation();
-  const translated = methodologyEnglish[concept.conceptId];
-  return <button type="button" className={selected ? "is-selected" : ""} onClick={onClick}><span>{english ? translated?.name ?? concept.name : concept.name}</span><small>{t("methodology.page")} {pageRange(concept)}</small></button>;
+function ConceptButton({ concept, selected, language, onClick }: { concept: MethodologyConcept; selected: boolean; language: SupportedLanguage; onClick: () => void }) {
+  return <button type="button" className={selected ? "is-selected" : ""} onClick={onClick}><span>{localizedConceptName(concept.conceptId, language, concept.name)}</span></button>;
 }
 
 function BipartiteChordDiagram({ concepts, cards, links, selectedConceptId, selectedCardId, onConcept, onCard }: { concepts: MethodologyConcept[]; cards: TrainingCardSummary[]; links: DiagramLink[]; selectedConceptId: string | null; selectedCardId: string | null; onConcept: (id: string) => void; onCard: (id: string) => void }) {
@@ -87,4 +86,3 @@ function BipartiteChordDiagram({ concepts, cards, links, selectedConceptId, sele
 }
 
 function distribute(index: number, count: number, height: number) { return count <= 1 ? height / 2 : 24 + index * ((height - 48) / (count - 1)); }
-function pageRange(concept: MethodologyConcept) { return concept.sourceLocator.pageStart === concept.sourceLocator.pageEnd ? concept.sourceLocator.pageStart : `${concept.sourceLocator.pageStart}–${concept.sourceLocator.pageEnd}`; }

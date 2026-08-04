@@ -202,6 +202,8 @@ button { color: inherit; }
 .panel { padding: 24px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
 .panel__header { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 20px; }
 .panel__header h2 { margin: 0; }
+.session-picker-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; margin-bottom: 14px; }
+.session-picker-toolbar .toolbar-select select { width: 100%; }
 .card-picker { max-height: 610px; overflow: auto; display: grid; gap: 7px; }
 .card-picker button { min-height: 58px; padding: 6px 10px 6px 6px; display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 10px; background: white; cursor: pointer; text-align: left; font-size: 12px; }
 .card-picker button:hover { border-color: var(--green); color: var(--green); }

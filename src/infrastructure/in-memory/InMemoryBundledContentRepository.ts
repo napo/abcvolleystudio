@@ -1,3 +1,4 @@
+import { compareCardTitles, matchesCardQuery, normalizeSearchText } from "../../domain/cardQuery";
 import type {
   CardQuery,
   ContentPackage,
@@ -31,19 +32,19 @@ export class InMemoryBundledContentRepository implements BundledContentRepositor
   }
 
   async listCards(query: CardQuery = {}): Promise<TrainingCardSummary[]> {
-    const normalizedSearch = normalize(query.search ?? "");
+    const normalizedSearch = normalizeSearchText(query.search ?? "");
     const summaries = this.content.cards
-      .filter((card) => matches(card, query, normalizedSearch))
+      .filter((card) => matchesCardQuery(card, query, normalizedSearch))
       .map((card) => toSummary(card));
 
     return summaries.sort((left, right) => {
       if (query.sort === "titleDesc") {
-        return compareTitles(right.title, left.title);
+        return compareCardTitles(right.title, left.title);
       }
       if (query.sort === "source") {
         return left.cardId.localeCompare(right.cardId);
       }
-      return compareTitles(left.title, right.title);
+      return compareCardTitles(left.title, right.title);
     });
   }
 
@@ -71,63 +72,4 @@ function toSummary(card: TrainingCard): TrainingCardSummary {
     reviewStatus: card.reviewStatus,
     authoredDiagram: card.authoredDiagram ?? null,
   };
-}
-
-function matches(card: TrainingCard, query: CardQuery, normalizedSearch: string): boolean {
-  if (normalizedSearch) {
-    const haystack = normalize(
-      [
-        card.title,
-        card.description,
-        card.execution,
-        card.organisation,
-        ...(card.objectives ?? []),
-        ...(card.constraints ?? []),
-      ]
-        .filter(Boolean)
-        .join(" "),
-    );
-    if (!haystack.includes(normalizedSearch)) return false;
-  }
-  if (
-    query.proposalTypeTermIds?.length &&
-    (!card.proposalTypeTermId || !query.proposalTypeTermIds.includes(card.proposalTypeTermId))
-  ) {
-    return false;
-  }
-  if (
-    query.abcPhaseTermIds?.length &&
-    (!card.abcPhaseTermId || !query.abcPhaseTermIds.includes(card.abcPhaseTermId))
-  ) {
-    return false;
-  }
-  if (
-    query.reviewStatuses?.length &&
-    !query.reviewStatuses.includes(card.reviewStatus)
-  ) {
-    return false;
-  }
-  if (query.tagTermIds?.length) {
-    const confirmedTerms = new Set(
-      card.tagAssignments
-        .filter((assignment) => assignment.status === "confirmed")
-        .map((assignment) => assignment.termId),
-    );
-    if (!query.tagTermIds.every((termId) => confirmedTerms.has(termId))) return false;
-  }
-  return true;
-}
-
-function normalize(value: string): string {
-  return value
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLocaleLowerCase("it")
-    .trim();
-}
-
-function compareTitles(left: string | null, right: string | null): number {
-  return (left ?? "Senza titolo").localeCompare(right ?? "Senza titolo", "it", {
-    sensitivity: "base",
-  });
 }

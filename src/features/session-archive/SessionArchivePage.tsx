@@ -7,10 +7,12 @@ import { useServices } from "../../app/services";
 import { SessionFilters } from "./SessionFilters";
 import { emptySessionFilters, filterArchivedSessions } from "./sessionAnalytics";
 import { cardHasMethodologyConcept } from "../methodology/methodologyCardLinks";
-import { methodologyEnglish } from "../../i18n/methodology.en";
+import { resolveLanguage } from "../../i18n";
+import { localizedConceptName } from "../../i18n/methodologyConcepts";
 
 export function SessionArchivePage() {
   const { t, i18n } = useTranslation();
+  const language = resolveLanguage(i18n.resolvedLanguage);
   const { user, unified, bundled } = useServices();
   const [filters, setFilters] = useState(emptySessionFilters);
   const [methodologyConceptId, setMethodologyConceptId] = useState("");
@@ -22,7 +24,7 @@ export function SessionArchivePage() {
   const metadataFiltered = filterArchivedSessions(sessions, filters);
   const linkedCardIds = new Set(cards.filter((card) => !methodologyConceptId || cardHasMethodologyConcept(card, methodologyConceptId)).map((card) => card.cardId));
   const visible = methodologyConceptId ? metadataFiltered.filter((session) => session.items.some((item) => linkedCardIds.has(item.cardId))) : metadataFiltered;
-  const locale = i18n.resolvedLanguage === "en" ? "en-GB" : "it-IT";
+  const locale = language === "zh" ? "zh-CN" : language === "en" ? "en-GB" : "it-IT";
   return (
     <main className="page archive-page">
       <header className="page-header">
@@ -30,7 +32,7 @@ export function SessionArchivePage() {
         <div className="catalog-stat"><strong>{visible.length}</strong><span>{t("archive.results")}</span></div>
       </header>
       <SessionFilters sessions={archived} filters={filters} onChange={setFilters} />
-      <label className="statistics-methodology-filter panel"><span>{t("archive.bookFilter")}</span><select value={methodologyConceptId} onChange={(event) => setMethodologyConceptId(event.target.value)}><option value="">{t("catalog.allMethodology")}</option>{concepts.filter((concept) => cards.some((card) => cardHasMethodologyConcept(card, concept.conceptId))).map((concept) => <option key={concept.conceptId} value={concept.conceptId}>{i18n.resolvedLanguage === "en" ? methodologyEnglish[concept.conceptId]?.name ?? concept.name : concept.name} · {t("methodology.page")} {concept.sourceLocator.pageStart}</option>)}</select></label>
+      <label className="statistics-methodology-filter panel"><span>{t("archive.bookFilter")}</span><select value={methodologyConceptId} onChange={(event) => setMethodologyConceptId(event.target.value)}><option value="">{t("catalog.allMethodology")}</option>{concepts.filter((concept) => cards.some((card) => cardHasMethodologyConcept(card, concept.conceptId))).map((concept) => <option key={concept.conceptId} value={concept.conceptId}>{localizedConceptName(concept.conceptId, language, concept.name)}</option>)}</select></label>
       {!visible.length ? <div className="empty-state"><CalendarDays size={30} /><h2>{t("archive.emptyTitle")}</h2><p>{t("archive.emptyText")}</p></div> : (
         <div className="archive-list">
           {visible.map((session) => {

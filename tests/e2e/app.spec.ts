@@ -22,14 +22,14 @@ test("the interface switches between Italian and English", async ({ page }) => {
 });
 
 test("review page compares structured data with a source preview", async ({ page }) => {
-  await page.goto("/review");
+  await page.goto("/#/review");
   await expect(page.getByRole("heading", { name: "Revisione delle importazioni" })).toBeVisible();
   await expect(page.getByText("Fonte visiva")).toBeVisible();
   await expect(page.getByText("Campi normalizzati")).toBeVisible();
 });
 
 test("a training session assigns timing and exposes a page-per-card PDF", async ({ page }) => {
-  await page.goto("/sessions");
+  await page.goto("/#/sessions");
   await page.getByRole("button", { name: /^Aggiungi / }).first().click();
   const duration = page.getByRole("spinbutton", { name: /Durata in minuti/i });
   await duration.fill("18");
@@ -42,7 +42,7 @@ test("a training session assigns timing and exposes a page-per-card PDF", async 
 });
 
 test("the authoring tool creates, saves and exports an editable visual card", async ({ page }) => {
-  await page.goto("/authoring");
+  await page.goto("/#/authoring");
   await expect(page.getByRole("heading", { name: "Crea una nuova scheda" })).toBeVisible();
   await page.getByLabel("Titolo").fill("Nuova proposta visuale");
   await page.getByLabel("Durata (min)").fill("20");
@@ -64,7 +64,7 @@ test("the authoring tool creates, saves and exports an editable visual card", as
 });
 
 test("archived training sessions feed filtered statistics and co-occurrences", async ({ page }) => {
-  await page.goto("/sessions");
+  await page.goto("/#/sessions");
   await page.getByLabel("Nome squadra").fill("Squadra Test");
   await page.getByLabel("Allenatore").fill("Coach Test");
   await page.getByLabel("Data e ora").fill("2026-08-10T18:30");
@@ -93,7 +93,7 @@ test("archived training sessions feed filtered statistics and co-occurrences", a
 });
 
 test("theory and exercises can be explored in both directions", async ({ page }) => {
-  await page.goto("/theory-exercises");
+  await page.goto("/#/theory-exercises");
   await expect(page.getByRole("heading", { name: "Teoria ed esercizi" })).toBeVisible();
   await expect(page.locator(".theory-link").first()).toBeVisible();
   await page.locator(".theory-side-list").getByRole("button", { name: /Drill to Feel/ }).click();
@@ -104,7 +104,7 @@ test("theory and exercises can be explored in both directions", async ({ page })
   await expect(page.getByText("Riferimenti al libro")).toBeVisible();
 
   await page.goto("/");
-  await page.getByLabel("Riferimento al libro").selectOption("proposal-drill-to-feel");
+  await page.getByLabel("Tipologia").selectOption("proposal-drill-to-feel");
   await expect(page.locator(".card-tile").first()).toBeVisible();
   await expect(page.locator(".card-tile")).not.toHaveCount(261);
 });

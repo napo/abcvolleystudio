@@ -14,7 +14,7 @@ import {
 import { useEffect, useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { setLanguage, type SupportedLanguage } from "../i18n";
+import { resolveLanguage, setLanguage, type SupportedLanguage } from "../i18n";
 
 const navigation = [
   { to: "/", labelKey: "nav.catalog", icon: Library },
@@ -65,11 +65,12 @@ export function AppShell() {
           <label className="language-select">
             <span>{t("language.label")}</span>
             <select
-              value={i18n.resolvedLanguage === "en" ? "en" : "it"}
+              value={resolveLanguage(i18n.resolvedLanguage)}
               onChange={(event) => void setLanguage(event.target.value as SupportedLanguage)}
             >
               <option value="it">IT · {t("language.it")}</option>
               <option value="en">EN · {t("language.en")}</option>
+              <option value="zh">ZH · {t("language.zh")}</option>
             </select>
           </label>
           <span className={`status-dot ${online ? "" : "status-dot--offline"}`} />
@@ -81,11 +82,12 @@ export function AppShell() {
         <span className="sr-only">{t("language.label")}</span>
         <select
           aria-label={t("language.label")}
-          value={i18n.resolvedLanguage === "en" ? "en" : "it"}
+          value={resolveLanguage(i18n.resolvedLanguage)}
           onChange={(event) => void setLanguage(event.target.value as SupportedLanguage)}
         >
           <option value="it">IT</option>
           <option value="en">EN</option>
+          <option value="zh">ZH</option>
         </select>
       </label>
       <div className="workspace">

@@ -3,7 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useServices } from "../../app/services";
 import type { MethodologyConcept } from "../../domain/model";
 import { useTranslation } from "react-i18next";
-import { methodologyEnglish } from "../../i18n/methodology.en";
+import { resolveLanguage } from "../../i18n";
+import { localizedConceptDefinition, localizedConceptName } from "../../i18n/methodologyConcepts";
 import { Link } from "react-router-dom";
 import { cardHasMethodologyConcept } from "./methodologyCardLinks";
 
@@ -11,7 +12,7 @@ const groups: MethodologyConcept["conceptType"][] = ["abcPhase", "techniqueMomen
 
 export function MethodologyPage() {
   const { t, i18n } = useTranslation();
-  const english = i18n.resolvedLanguage === "en";
+  const language = resolveLanguage(i18n.resolvedLanguage);
   const { bundled, unified } = useServices();
   const { data: concepts = [] } = useQuery({
     queryKey: ["methodology"],
@@ -47,9 +48,8 @@ export function MethodologyPage() {
               {groupConcepts.map((concept) => (
                 <article className="concept-card" key={concept.conceptId}>
                   <Sparkles size={17} />
-                  <h3>{english ? methodologyEnglish[concept.conceptId]?.name ?? concept.name : concept.name}</h3>
-                  <p>{english ? methodologyEnglish[concept.conceptId]?.definition ?? concept.definition : concept.definition}</p>
-                  <small>{t("methodology.page")} {concept.sourceLocator.pageStart}{concept.sourceLocator.pageEnd !== concept.sourceLocator.pageStart ? `–${concept.sourceLocator.pageEnd}` : ""}</small>
+                  <h3>{localizedConceptName(concept.conceptId, language, concept.name)}</h3>
+                  <p>{localizedConceptDefinition(concept.conceptId, language, concept.definition)}</p>
                   <Link to={`/theory-exercises?concept=${concept.conceptId}`}>{t("methodology.viewExercises", { count: cards.filter((card) => cardHasMethodologyConcept(card, concept.conceptId)).length })}</Link>
                 </article>
               ))}

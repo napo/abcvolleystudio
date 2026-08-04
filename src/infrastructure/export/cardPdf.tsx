@@ -47,7 +47,7 @@ function CardPdfDocument({
   card: TrainingCard;
   diagramUrl: string | null;
   contentVersion: string;
-  language: "it" | "en";
+  language: "it" | "en" | "zh";
 }) {
   const labels = pdfLabels[language];
   return (
@@ -97,7 +97,7 @@ export async function exportCardPdf(
   card: TrainingCard,
   diagramUrl: string | null,
   contentVersion: string,
-  language: "it" | "en" = "it",
+  language: "it" | "en" | "zh" = "it",
 ) {
   const blob = await pdf(
     <CardPdfDocument card={card} diagramUrl={diagramUrl} contentVersion={contentVersion} language={language} />,
@@ -125,6 +125,7 @@ export async function exportCardPdf(
 const pdfLabels = {
   it: { documentTitle: "Scheda ABC Volley Studio", trainingCard: "Scheda di allenamento", untitled: "Scheda senza titolo", objectives: "Obiettivi", organisation: "Organizzazione", execution: "Svolgimento", rules: "Regole", constraints: "Vincoli", timing: "Tempi e rotazioni", minutes: "minuti", missing: "Dato non disponibile — richiede revisione", source: "Fonte", catalog: "Catalogo", attribution: "Autore e contenuti originali", createdInApp: "Creata nell’app" },
   en: { documentTitle: "ABC Volley Studio card", trainingCard: "Training card", untitled: "Untitled card", objectives: "Objectives", organisation: "Organisation", execution: "Execution", rules: "Rules", constraints: "Constraints", timing: "Timing and rotations", minutes: "minutes", missing: "Data unavailable — review required", source: "Source", catalog: "Catalog", attribution: "Original author and content", createdInApp: "Created in the app" },
+  zh: { documentTitle: "ABC Volley Studio 卡片", trainingCard: "训练卡片", untitled: "无标题卡片", objectives: "目标", organisation: "组织方式", execution: "执行方式", rules: "规则", constraints: "限制", timing: "时间与轮转", minutes: "分钟", missing: "数据不可用 — 需要审核", source: "来源", catalog: "目录", attribution: "原作者与内容", createdInApp: "在应用中创建" },
 } as const;
 
 function sourceLabel(card: TrainingCard, createdInApp: string) {

@@ -22,12 +22,13 @@ import { AuthoredDiagramView } from "../authoring/AuthoredDiagramView";
 import { ReviewBadge } from "../shared/ReviewBadge";
 import { TagChip } from "../shared/TagChip";
 import { useTranslation } from "react-i18next";
-import { methodologyEnglish } from "../../i18n/methodology.en";
+import { resolveLanguage } from "../../i18n";
+import { localizedConceptDefinition, localizedConceptName } from "../../i18n/methodologyConcepts";
 import { methodologyLinksForCard } from "../methodology/methodologyCardLinks";
 
 export function CardDetailPage() {
   const { t, i18n } = useTranslation();
-  const language = i18n.resolvedLanguage === "en" ? "en" : "it";
+  const language = resolveLanguage(i18n.resolvedLanguage);
   const { cardId = "" } = useParams();
   const { bundled, unified, user } = useServices();
   const queryClient = useQueryClient();
@@ -226,11 +227,10 @@ export function CardDetailPage() {
           <section className="book-reference-card">
             <p className="eyebrow"><BookOpen size={15} /> {t("detail.bookReferences")}</p>
             {methodologyLinks.length ? methodologyLinks.map(({ concept, status }) => {
-              const translated = methodologyEnglish[concept.conceptId];
-              const name = language === "en" ? translated?.name ?? concept.name : concept.name;
-              const definition = language === "en" ? translated?.definition ?? concept.definition : concept.definition;
+              const name = localizedConceptName(concept.conceptId, language, concept.name);
+              const definition = localizedConceptDefinition(concept.conceptId, language, concept.definition);
               return <Link key={concept.conceptId} to={`/theory-exercises?concept=${concept.conceptId}&card=${card.cardId}`} className={`book-reference book-reference--${status}`}>
-                <span><strong>{name}</strong><small>{t("methodology.page")} {concept.sourceLocator.pageStart}{concept.sourceLocator.pageEnd !== concept.sourceLocator.pageStart ? `–${concept.sourceLocator.pageEnd}` : ""} · {t(`theoryExercises.${status}`)}</small></span>
+                <span><strong>{name}</strong><small>{t(`theoryExercises.${status}`)}</small></span>
                 <p>{definition}</p>
               </Link>;
             }) : <p>{t("detail.noBookReferences")}</p>}

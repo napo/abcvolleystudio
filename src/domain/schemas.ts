@@ -119,7 +119,7 @@ export const trainingCardSchema = z.object({
   sourceLocator: z.union([workbookSourceLocatorSchema, userSourceLocatorSchema]),
   originalImportedValues: z.array(originalValueSchema),
   fieldReview: fieldReviewSchema,
-  reviewStatus: z.enum(["pending", "inReview", "approved", "needsReview", "rejected"]),
+  reviewStatus: z.enum(["inReview", "approved", "needsReview", "rejected"]),
   currentRevisionId: z.string().nullable(),
   authoredDiagram: authoredDiagramSchema.nullable().optional(),
 });

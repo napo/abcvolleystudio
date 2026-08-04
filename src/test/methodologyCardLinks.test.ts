@@ -20,7 +20,7 @@ function card(status: "proposed" | "confirmed" | "rejected"): TrainingCardSummar
     abcPhaseTermId: null,
     tagAssignments: [{ assignmentId: "tag-1", termId: concept.conceptId, status, origin: "importRule", rationale: null, reviewedBy: null, reviewedAt: null }],
     thumbnailAssetId: null,
-    reviewStatus: "pending",
+    reviewStatus: "approved",
     authoredDiagram: null,
   };
 }

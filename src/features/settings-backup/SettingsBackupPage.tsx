@@ -1,4 +1,4 @@
-import { ArchiveRestore, Database, Download, HardDrive, ShieldCheck, Upload } from "lucide-react";
+import { ArchiveRestore, Database, Download, HardDrive, Info, ShieldCheck, Upload } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
@@ -110,6 +110,18 @@ export function SettingsBackupPage() {
               }}
             />
           </div>
+        </section>
+        <section className="settings-card">
+          <span className="settings-card__icon"><Info /></span>
+          <p className="eyebrow">{t("settings.about")}</p>
+          <h2>ABC Volley Studio</h2>
+          <dl>
+            <div><dt>{t("settings.appVersion")}</dt><dd>{__ABC_APP_VERSION__}</dd></div>
+            <div><dt>{t("settings.methodologyAuthor")}</dt><dd>Davide Mazzanti</dd></div>
+            <div><dt>{t("settings.softwareAuthor")}</dt><dd>Maurizio Napolitano</dd></div>
+            <div><dt>{t("settings.license")}</dt><dd>AGPL-3.0-or-later</dd></div>
+          </dl>
+          <p className="settings-hint">{t("settings.licenseNote")}</p>
         </section>
       </div>
     </main>

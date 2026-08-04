@@ -63,6 +63,25 @@ ENGLISH_CONCEPT_NAMES = {
     "method-differential-learning": "Differential Learning",
     "method-free-play": "Free play",
 }
+CHINESE_CONCEPT_NAMES = {
+    "abc-act": "Act（行动）",
+    "abc-breathe": "Breathe（呼吸）",
+    "abc-connect": "Connect（连接）",
+    "proposal-drill-to-feel": "感知性训练",
+    "proposal-small-sided-games": "小场地比赛",
+    "proposal-game-like": "类比赛训练",
+    "proposal-match": "正式比赛",
+    "method-analytic": "分析法",
+    "method-constant": "恒定法",
+    "method-serial": "序列法",
+    "method-random": "随机法",
+    "method-alternated": "交替法",
+    "method-constraint-led": "限制引导法",
+    "method-error-amplification": "错误放大法",
+    "method-new-and-old": "新旧结合法",
+    "method-differential-learning": "差异化学习法",
+    "method-free-play": "自由比赛法",
+}
 
 
 @dataclass(frozen=True)
@@ -462,7 +481,7 @@ def normalize_card(
         "sourceLocator": locator,
         "originalImportedValues": raw_values,
         "fieldReview": field_review,
-        "reviewStatus": "pending",
+        "reviewStatus": "approved",
         "currentRevisionId": None,
     }
 
@@ -702,6 +721,7 @@ def build_taxonomy(
                 "label": {
                     "it": concept["name"],
                     "en": ENGLISH_CONCEPT_NAMES.get(concept["conceptId"], concept["name"]),
+                    "zh": CHINESE_CONCEPT_NAMES.get(concept["conceptId"], concept["name"]),
                 },
                 "parentTermId": None,
                 "aliases": [],
