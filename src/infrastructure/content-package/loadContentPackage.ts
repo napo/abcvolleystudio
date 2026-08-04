@@ -10,7 +10,7 @@ import type {
 } from "../../domain/model";
 import { contentPackageSchema } from "../../domain/schemas";
 
-const CONTENT_BASE = `/content/${__ABC_CONTENT_VERSION__}`;
+const CONTENT_BASE = `${import.meta.env.BASE_URL}content/${__ABC_CONTENT_VERSION__}`;
 
 export async function loadContentPackage(baseUrl = CONTENT_BASE): Promise<ContentPackage> {
   const manifest = await getJson<ContentManifest>(`${baseUrl}/manifest.json`);

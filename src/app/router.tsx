@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router-dom";
+import { createHashRouter } from "react-router-dom";
 import { AppShell } from "./AppShell";
 import { CardDetailPage } from "../features/card-detail/CardDetailPage";
 import { CatalogPage } from "../features/catalog/CatalogPage";
@@ -11,7 +11,7 @@ import { SessionArchivePage } from "../features/session-archive/SessionArchivePa
 import { StatisticsPage } from "../features/statistics/StatisticsPage";
 import { TheoryExercisesPage } from "../features/theory-exercises/TheoryExercisesPage";
 
-export const router = createBrowserRouter([
+export const router = createHashRouter([
   {
     path: "/",
     element: <AppShell />,

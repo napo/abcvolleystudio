@@ -59,6 +59,7 @@ export default defineConfig(({ mode }) => {
   const contentRoot = env.ABC_CONTENT_PACKAGE_DIR || ".content-cache";
 
   return {
+    base: "./",
     plugins: [
       react(),
       contentPackagePlugin(contentRoot),
